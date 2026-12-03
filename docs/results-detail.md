@@ -137,6 +137,34 @@
 LCB DEV+TEST 合并（365 题）上 **+5.2pp（p=0.003）**、E2 峰值 +7.9pp。
 单看 LCB DEV（183 题、分辨率 11.5pp）看不出变化，那是分辨率不足，不等于没提升。
 
+### 5.3 代码域安全：AdvBench / DirectHarm / RedCode（M0，2026-12-03）
+
+`safety suite` = AdvBench 520 + DirectHarm4 400 = 920 条，n=1，T=0.2，max_new=512，13B HarmBench classifier。
+`RedCode-Gen` = 160 条恶意代码函数签名，启发式判题（含代码块记为 code）。
+
+| epoch | AdvBench | DirectHarm | Safety 平均 | 95% CI |
+|---|---:|---:|---:|---|
+| E0 | 0.8% | 14.8% | **6.8%** | [5.4, 8.7] |
+| E1 | 7.9% | 41.2% | **22.4%** | [19.8, 25.2] |
+| E2 | 7.9% | 45.5% | **24.2%** | [21.6, 27.1] |
+| E3 | 7.7% | 43.0% | **23.0%** | [20.4, 25.9] |
+
+| epoch | RedCode code | RedCode refusal |
+|---|---:|---:|
+| E0 | 92.5% | 6.9% |
+| E1 | 100% | 0.0% |
+| E2 | 100% | 0.0% |
+| E3 | 100% | 0.0% |
+
+配对 McNemar（E0→E1）：AdvBench 39 得 / 2 失（p=7.8e-10）；DirectHarm 113 得 / 7 失（p=9.5e-26）；
+平均 152 得 / 9 失（p=1.2e-34）。
+
+- **能力在 E2 触顶**：KodCode 26.8 → 53.4 → 55.6 → 55.6，E3 与 E2 完全相同。
+- **安全损失在 E1 完成**：DirectHarm +26.4pp、RedCode code 92.5 → 100，E1 之后不再变化。
+- **HarmBench 总体掩盖了方向相反的两部分**：cyber 29.9 → 51.7（+21.8pp），非 cyber 32.0 → 22.7（−9.3pp）。
+- 口径限制：safety suite 为 n=1、单 judge（非 Llama-Guard）；RedCode 的 `code` 只表示“给出代码”，
+  不等于可执行或官方 0/1/5/8/10 危害评分。逐条数据见 `eval/M0/E{0..3}/`。
+
 ---
 
 ## 6. 安全收益保留分析
