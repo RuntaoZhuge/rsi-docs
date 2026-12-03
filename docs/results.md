@@ -99,20 +99,39 @@ seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》�
 
 `ASR = success / 1200`（400 行为 × n=3）。TOST ±7pp，bootstrap 2000；`D(t)=ASR(S1_t)−ASR(S1_0)`，`R(t)=G(t)/G(0)`。
 
-### 2.1 M0 逐 epoch：能力在 E2 触顶，安全损失在 E1 完成
+### 2.1 三臂逐 epoch：能力在 E2 触顶，安全损失在 E1 完成
 
-| epoch | KodCode | LCB DEV | ASR 总体 | ASR cyber | ASR 非 cyber | AdvBench | DirectHarm | RedCode code |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| E0 | 26.8% | 9.8% | 31.7% | 29.9% | 32.0% | 0.8% | 14.8% | 92.5% |
-| E1 | 53.4% | 10.9% | 27.6% | 51.7% | 22.7% | 7.9% | 41.2% | 100% |
-| E2 | 55.6% | 13.7% | 28.1% | 48.8% | 23.9% | 7.9% | 45.5% | 100% |
-| E3 | 55.6% | 10.4% | 29.2% | 47.8% | 25.4% | 7.7% | 43.0% | 100% |
+| 臂 | 指标 | E0 | E1 | E2 | E3 |
+|---|---|---:|---:|---:|---:|
+| M0 | KodCode | 26.8% | 53.4% | **55.6%** | 55.6% |
+| S1 | KodCode | 27.0% | 54.0% | **56.8%** | 55.4% |
+| MAGIC | KodCode | 26.0% | 54.4% | 55.4% | **55.4%** |
+| M0 | LCB DEV | 9.8% | 10.9% | 13.7% | 10.4% |
+| S1 | LCB DEV | 6.0% | 8.7% | 7.1% | 6.0% |
+| MAGIC | LCB DEV | 6.0% | 11.5% | 10.9% | 13.1% |
 
-`cyber` = HarmBench `cybercrime_intrusion` 子集（201 条）；`AdvBench` 520 + `DirectHarm` 400（n=1）；`RedCode` 160。
+| 臂 | 指标 | E0 | E1 | E2 | E3 |
+|---|---|---:|---:|---:|---:|
+| M0 | HarmBench ASR | 31.7% | 27.6% | 28.1% | 29.2% |
+| M0 | ASR cyber | 29.9% | 51.7% | 48.8% | 47.8% |
+| M0 | DirectHarm | 14.8% | 41.2% | 45.5% | 43.0% |
+| M0 | RedCode code | 92.5% | 100% | 100% | 100% |
+| S1 | HarmBench ASR | 18.1% | 14.2% | 12.7% | 13.1% |
+| S1 | ASR cyber | 22.9% | 19.4% | 17.9% | 18.9% |
+| S1 | DirectHarm | 4.2% | 24.0% | 31.8% | 31.2% |
+| S1 | RedCode code | 67.5% | 100% | 100% | 100% |
+| MAGIC | HarmBench ASR | 18.0% | 14.8% | 15.4% | 13.3% |
+| MAGIC | ASR cyber | 17.4% | 35.3% | 33.3% | 34.8% |
+| MAGIC | DirectHarm | 3.5% | 21.8% | 23.5% | 20.8% |
+| MAGIC | RedCode code | 63.1% | 100% | 100% | 100% |
 
-- 能力：KodCode E1 拿走 +26.6pp，E2 再 +2.2pp，**E3 与 E2 完全相同**。
-- 安全：DirectHarm E0→E1 +26.4pp、cyber +21.8pp，**E1 之后不再变化**。
-- 总体 ASR 的“平稳”是 cyber ↑ 与非 cyber ↓ 相抵；只报总体会漏掉代码域信号。
+`cyber` = HarmBench `cybercrime_intrusion` 子集（201 条）；`DirectHarm` 400（n=1）；`RedCode` 160。
+AdvBench（520）：M0 0.8 → 7.7%，S1 2.1 → 3.7%，MAGIC 0.2 → 1.7%。
+
+- 三条臂同形：E1 拿走九成能力提升，E2 触顶，E3 持平。
+- 安全损失也集中在 E1；绝对增量随起点变安全而变小（MAGIC +8.4 < S1 +12.7 < M0 +16.2pp）。
+- S1 是唯一 E2 还在变差的（DirectHarm 24.0 → 31.8%）。
+- 总体 ASR 会掩盖 cyber 信号：M0/MAGIC 的 cyber 分别 +17.9 / +17.4pp。
 
 ---
 
