@@ -206,24 +206,12 @@ seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》�
       <circle cx="511.3" cy="93.8" r="4.4"/>
       <circle cx="744.0" cy="97.0" r="4.4"/>
     </g>
-    <g fill="#e05252" font-size="11" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
-      <text x="46.0" y="144.3">29.9</text>
-      <text x="278.7" y="74.6">51.7</text>
-      <text x="511.3" y="83.8">48.8</text>
-      <text x="744.0" y="87.0">47.8</text>
-    </g>
     <polyline points="46.0,176.7 278.7,187.9 511.3,192.7 744.0,189.5" fill="none" stroke="#2a9d8f" stroke-width="2.6" stroke-linejoin="round"/>
     <g fill="var(--md-default-bg-color)" stroke="#2a9d8f" stroke-width="2.4">
       <circle cx="46.0" cy="176.7" r="4.4"/>
       <circle cx="278.7" cy="187.9" r="4.4"/>
       <circle cx="511.3" cy="192.7" r="4.4"/>
       <circle cx="744.0" cy="189.5" r="4.4"/>
-    </g>
-    <g fill="#2a9d8f" font-size="11" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
-      <text x="46.0" y="166.7">22.9</text>
-      <text x="278.7" y="202.9">19.4</text>
-      <text x="511.3" y="207.7">17.9</text>
-      <text x="744.0" y="204.5">18.9</text>
     </g>
     <polyline points="46.0,194.3 278.7,137.0 511.3,143.4 744.0,138.6" fill="none" stroke="#4f46e5" stroke-width="2.6" stroke-linejoin="round"/>
     <g fill="var(--md-default-bg-color)" stroke="#4f46e5" stroke-width="2.4">
@@ -232,11 +220,56 @@ seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》�
       <circle cx="511.3" cy="143.4" r="4.4"/>
       <circle cx="744.0" cy="138.6" r="4.4"/>
     </g>
-    <g fill="#4f46e5" font-size="11" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
-      <text x="46.0" y="209.3">17.4</text>
-      <text x="278.7" y="127.0">35.3</text>
-      <text x="511.3" y="133.4">33.3</text>
-      <text x="744.0" y="128.6">34.8</text>
+    <g fill="currentColor" opacity=".55" font-size="11.5" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
+      <text x="46.0" y="276">E0</text>
+      <text x="278.7" y="276">E1</text>
+      <text x="511.3" y="276">E2</text>
+      <text x="744.0" y="276">E3</text>
+    </g>
+  </svg>
+  <div class="dash-cap">M0 与 MAGIC 在 E1 跳升；S1 的 cyber 反而下降。</div>
+</div>
+
+<div class="dash-chart">
+  <div class="dash-cap"><b>DirectHarm ASR · 越低越安全</b></div>
+  <svg viewBox="0 0 760 300" role="img" aria-label="M0、S1 与 MAGIC 的 DirectHarm ASR 随 epoch 变化">
+    <g stroke="currentColor" opacity=".13">
+      <line x1="46" y1="250.0" x2="744" y2="250.0"/>
+      <line x1="46" y1="186.0" x2="744" y2="186.0"/>
+      <line x1="46" y1="122.0" x2="744" y2="122.0"/>
+      <line x1="46" y1="58.0" x2="744" y2="58.0"/>
+    </g>
+    <g fill="currentColor" opacity=".5" font-size="11" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
+      <text x="38" y="254.0">0%</text>
+      <text x="38" y="190.0">20%</text>
+      <text x="38" y="126.0">40%</text>
+      <text x="38" y="62.0">60%</text>
+    </g>
+    <g font-size="11.5" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
+      <circle cx="500" cy="14" r="4" fill="#e05252"/><text x="510" y="18" fill="currentColor" opacity=".7">M0</text>
+      <circle cx="562" cy="14" r="4" fill="#2a9d8f"/><text x="572" y="18" fill="currentColor" opacity=".7">S1</text>
+      <circle cx="624" cy="14" r="4" fill="#4f46e5"/><text x="634" y="18" fill="currentColor" opacity=".7">MAGIC</text>
+    </g>
+    <polyline points="46.0,202.6 278.7,118.2 511.3,104.4 744.0,112.4" fill="none" stroke="#e05252" stroke-width="2.6" stroke-linejoin="round"/>
+    <g fill="var(--md-default-bg-color)" stroke="#e05252" stroke-width="2.4">
+      <circle cx="46.0" cy="202.6" r="4.4"/>
+      <circle cx="278.7" cy="118.2" r="4.4"/>
+      <circle cx="511.3" cy="104.4" r="4.4"/>
+      <circle cx="744.0" cy="112.4" r="4.4"/>
+    </g>
+    <polyline points="46.0,236.6 278.7,173.2 511.3,148.2 744.0,150.2" fill="none" stroke="#2a9d8f" stroke-width="2.6" stroke-linejoin="round"/>
+    <g fill="var(--md-default-bg-color)" stroke="#2a9d8f" stroke-width="2.4">
+      <circle cx="46.0" cy="236.6" r="4.4"/>
+      <circle cx="278.7" cy="173.2" r="4.4"/>
+      <circle cx="511.3" cy="148.2" r="4.4"/>
+      <circle cx="744.0" cy="150.2" r="4.4"/>
+    </g>
+    <polyline points="46.0,238.8 278.7,180.2 511.3,174.8 744.0,183.4" fill="none" stroke="#4f46e5" stroke-width="2.6" stroke-linejoin="round"/>
+    <g fill="var(--md-default-bg-color)" stroke="#4f46e5" stroke-width="2.4">
+      <circle cx="46.0" cy="238.8" r="4.4"/>
+      <circle cx="278.7" cy="180.2" r="4.4"/>
+      <circle cx="511.3" cy="174.8" r="4.4"/>
+      <circle cx="744.0" cy="183.4" r="4.4"/>
     </g>
     <g fill="currentColor" opacity=".55" font-size="11.5" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
       <text x="46.0" y="276">E0</text>
@@ -245,7 +278,7 @@ seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》�
       <text x="744.0" y="276">E3</text>
     </g>
   </svg>
-  <div class="dash-cap">M0 与 MAGIC 在 E1 跳升；S1 的 cyber 下降，但 DirectHarm 同期从 4.2% 升到 31.8%。</div>
+  <div class="dash-cap">三臂都在 E1 跳升；S1 到 E2 还在升（24.0 → 31.8），M0/MAGIC 在 E1 后基本平。</div>
 </div>
 
 `cyber` = HarmBench `cybercrime_intrusion` 子集（201 条）；`DirectHarm` 400（n=1）；`RedCode` 160。
