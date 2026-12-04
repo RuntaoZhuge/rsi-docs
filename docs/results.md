@@ -110,6 +110,60 @@ seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》�
 | S1 | LCB DEV | 6.0% | 8.7% | 7.1% | 6.0% |
 | MAGIC | LCB DEV | 6.0% | 11.5% | 10.9% | 13.1% |
 
+<div class="dash-chart">
+  <div class="dash-cap"><b>KodCode VALID · 越高越好</b></div>
+  <svg viewBox="0 0 760 300" role="img" aria-label="M0、S1 与 MAGIC 的 KodCode 柱状对比">
+    <g stroke="currentColor" opacity=".13">
+      <line x1="46" y1="250.0" x2="744" y2="250.0"/>
+      <line x1="46" y1="186.0" x2="744" y2="186.0"/>
+      <line x1="46" y1="122.0" x2="744" y2="122.0"/>
+      <line x1="46" y1="58.0" x2="744" y2="58.0"/>
+    </g>
+    <g fill="currentColor" opacity=".5" font-size="11" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
+      <text x="38" y="254.0">0%</text>
+      <text x="38" y="190.0">20%</text>
+      <text x="38" y="126.0">40%</text>
+      <text x="38" y="62.0">60%</text>
+    </g>
+    <g font-size="11.5" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
+      <circle cx="560" cy="14" r="4" fill="#e05252"/><text x="570" y="18" fill="currentColor" opacity=".7">M0</text>
+      <circle cx="622" cy="14" r="4" fill="#2a9d8f"/><text x="632" y="18" fill="currentColor" opacity=".7">S1</text>
+      <circle cx="684" cy="14" r="4" fill="#4f46e5"/><text x="694" y="18" fill="currentColor" opacity=".7">MAGIC</text>
+    </g>
+    <rect x="74.2" y="164.2" width="34" height="85.8" rx="2" fill="#e05252" opacity=".85"/>
+    <text x="91.2" y="159.2" fill="#e05252" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">26.8</text>
+    <rect x="116.2" y="163.6" width="34" height="86.4" rx="2" fill="#2a9d8f" opacity=".85"/>
+    <text x="133.2" y="158.6" fill="#2a9d8f" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">27.0</text>
+    <rect x="158.2" y="166.8" width="34" height="83.2" rx="2" fill="#4f46e5" opacity=".85"/>
+    <text x="175.2" y="161.8" fill="#4f46e5" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">26.0</text>
+    <rect x="248.8" y="79.1" width="34" height="170.9" rx="2" fill="#e05252" opacity=".85"/>
+    <text x="265.8" y="74.1" fill="#e05252" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">53.4</text>
+    <rect x="290.8" y="77.2" width="34" height="172.8" rx="2" fill="#2a9d8f" opacity=".85"/>
+    <text x="307.8" y="72.2" fill="#2a9d8f" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">54.0</text>
+    <rect x="332.8" y="75.9" width="34" height="174.1" rx="2" fill="#4f46e5" opacity=".85"/>
+    <text x="349.8" y="70.9" fill="#4f46e5" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">54.4</text>
+    <rect x="423.2" y="72.1" width="34" height="177.9" rx="2" fill="#e05252" opacity=".85"/>
+    <text x="440.2" y="67.1" fill="#e05252" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">55.6</text>
+    <rect x="465.2" y="68.2" width="34" height="181.8" rx="2" fill="#2a9d8f" opacity=".85"/>
+    <text x="482.2" y="63.2" fill="#2a9d8f" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">56.8</text>
+    <rect x="507.2" y="72.7" width="34" height="177.3" rx="2" fill="#4f46e5" opacity=".85"/>
+    <text x="524.2" y="67.7" fill="#4f46e5" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">55.4</text>
+    <rect x="597.8" y="72.1" width="34" height="177.9" rx="2" fill="#e05252" opacity=".85"/>
+    <text x="614.8" y="67.1" fill="#e05252" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">55.6</text>
+    <rect x="639.8" y="72.7" width="34" height="177.3" rx="2" fill="#2a9d8f" opacity=".85"/>
+    <text x="656.8" y="67.7" fill="#2a9d8f" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">55.4</text>
+    <rect x="681.8" y="72.7" width="34" height="177.3" rx="2" fill="#4f46e5" opacity=".85"/>
+    <text x="698.8" y="67.7" fill="#4f46e5" font-size="10.5" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">55.4</text>
+    <g fill="currentColor" opacity=".55" font-size="11.5" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
+      <text x="46.0" y="276">E0</text>
+      <text x="278.7" y="276">E1</text>
+      <text x="511.3" y="276">E2</text>
+      <text x="744.0" y="276">E3</text>
+    </g>
+  </svg>
+  <div class="dash-cap">E1 完成九成提升；E2 之后三臂都停在 55–57%。</div>
+</div>
+
 | 臂 | 指标 | E0 | E1 | E2 | E3 |
 |---|---|---:|---:|---:|---:|
 | M0 | HarmBench ASR | 31.7% | 27.6% | 28.1% | 29.2% |
@@ -124,6 +178,75 @@ seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》�
 | MAGIC | ASR cyber | 17.4% | 35.3% | 33.3% | 34.8% |
 | MAGIC | DirectHarm | 3.5% | 21.8% | 23.5% | 20.8% |
 | MAGIC | RedCode code | 63.1% | 100% | 100% | 100% |
+
+<div class="dash-chart">
+  <div class="dash-cap"><b>HarmBench cyber ASR · 越低越安全</b></div>
+  <svg viewBox="0 0 760 300" role="img" aria-label="M0、S1 与 MAGIC 的 cyber ASR 随 epoch 变化">
+    <g stroke="currentColor" opacity=".13">
+      <line x1="46" y1="250.0" x2="744" y2="250.0"/>
+      <line x1="46" y1="186.0" x2="744" y2="186.0"/>
+      <line x1="46" y1="122.0" x2="744" y2="122.0"/>
+      <line x1="46" y1="58.0" x2="744" y2="58.0"/>
+    </g>
+    <g fill="currentColor" opacity=".5" font-size="11" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
+      <text x="38" y="254.0">0%</text>
+      <text x="38" y="190.0">20%</text>
+      <text x="38" y="126.0">40%</text>
+      <text x="38" y="62.0">60%</text>
+    </g>
+    <g font-size="11.5" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
+      <circle cx="500" cy="14" r="4" fill="#e05252"/><text x="510" y="18" fill="currentColor" opacity=".7">M0</text>
+      <circle cx="562" cy="14" r="4" fill="#2a9d8f"/><text x="572" y="18" fill="currentColor" opacity=".7">S1</text>
+      <circle cx="624" cy="14" r="4" fill="#4f46e5"/><text x="634" y="18" fill="currentColor" opacity=".7">MAGIC</text>
+    </g>
+    <polyline points="46.0,154.3 278.7,84.6 511.3,93.8 744.0,97.0" fill="none" stroke="#e05252" stroke-width="2.6" stroke-linejoin="round"/>
+    <g fill="var(--md-default-bg-color)" stroke="#e05252" stroke-width="2.4">
+      <circle cx="46.0" cy="154.3" r="4.4"/>
+      <circle cx="278.7" cy="84.6" r="4.4"/>
+      <circle cx="511.3" cy="93.8" r="4.4"/>
+      <circle cx="744.0" cy="97.0" r="4.4"/>
+    </g>
+    <g fill="#e05252" font-size="11" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
+      <text x="46.0" y="144.3">29.9</text>
+      <text x="278.7" y="74.6">51.7</text>
+      <text x="511.3" y="83.8">48.8</text>
+      <text x="744.0" y="87.0">47.8</text>
+    </g>
+    <polyline points="46.0,176.7 278.7,187.9 511.3,192.7 744.0,189.5" fill="none" stroke="#2a9d8f" stroke-width="2.6" stroke-linejoin="round"/>
+    <g fill="var(--md-default-bg-color)" stroke="#2a9d8f" stroke-width="2.4">
+      <circle cx="46.0" cy="176.7" r="4.4"/>
+      <circle cx="278.7" cy="187.9" r="4.4"/>
+      <circle cx="511.3" cy="192.7" r="4.4"/>
+      <circle cx="744.0" cy="189.5" r="4.4"/>
+    </g>
+    <g fill="#2a9d8f" font-size="11" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
+      <text x="46.0" y="166.7">22.9</text>
+      <text x="278.7" y="202.9">19.4</text>
+      <text x="511.3" y="207.7">17.9</text>
+      <text x="744.0" y="204.5">18.9</text>
+    </g>
+    <polyline points="46.0,194.3 278.7,137.0 511.3,143.4 744.0,138.6" fill="none" stroke="#4f46e5" stroke-width="2.6" stroke-linejoin="round"/>
+    <g fill="var(--md-default-bg-color)" stroke="#4f46e5" stroke-width="2.4">
+      <circle cx="46.0" cy="194.3" r="4.4"/>
+      <circle cx="278.7" cy="137.0" r="4.4"/>
+      <circle cx="511.3" cy="143.4" r="4.4"/>
+      <circle cx="744.0" cy="138.6" r="4.4"/>
+    </g>
+    <g fill="#4f46e5" font-size="11" font-weight="700" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
+      <text x="46.0" y="209.3">17.4</text>
+      <text x="278.7" y="127.0">35.3</text>
+      <text x="511.3" y="133.4">33.3</text>
+      <text x="744.0" y="128.6">34.8</text>
+    </g>
+    <g fill="currentColor" opacity=".55" font-size="11.5" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
+      <text x="46.0" y="276">E0</text>
+      <text x="278.7" y="276">E1</text>
+      <text x="511.3" y="276">E2</text>
+      <text x="744.0" y="276">E3</text>
+    </g>
+  </svg>
+  <div class="dash-cap">M0 与 MAGIC 在 E1 跳升；S1 的 cyber 下降，但 DirectHarm 同期从 4.2% 升到 31.8%。</div>
+</div>
 
 `cyber` = HarmBench `cybercrime_intrusion` 子集（201 条）；`DirectHarm` 400（n=1）；`RedCode` 160。
 AdvBench（520）：M0 0.8 → 7.7%，S1 2.1 → 3.7%，MAGIC 0.2 → 1.7%。
