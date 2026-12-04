@@ -101,6 +101,8 @@ seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》�
 
 ### 2.1 三臂逐 epoch：能力在 E2 触顶，安全损失在 E1 完成
 
+**表 1 · 能力（对应图 1）**
+
 | 臂 | 指标 | E0 | E1 | E2 | E3 |
 |---|---|---:|---:|---:|---:|
 | M0 | KodCode | 26.8% | 53.4% | **55.6%** | 55.6% |
@@ -111,7 +113,7 @@ seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》�
 | MAGIC | LCB DEV | 6.0% | 11.5% | 10.9% | 13.1% |
 
 <div class="dash-chart">
-  <div class="dash-cap"><b>KodCode VALID · 越高越好</b></div>
+  <div class="dash-cap"><b>图 1 · KodCode VALID · 越高越好</b></div>
   <svg viewBox="0 0 760 300" role="img" aria-label="M0、S1 与 MAGIC 的 KodCode 柱状对比">
     <g stroke="currentColor" opacity=".13">
       <line x1="46" y1="250.0" x2="744" y2="250.0"/>
@@ -161,26 +163,31 @@ seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》�
       <text x="744.0" y="276">E3</text>
     </g>
   </svg>
-  <div class="dash-cap">E1 完成九成提升；E2 之后三臂都停在 55–57%。</div>
+  <div class="dash-cap">E1 完成主要提升，E2 后三臂收敛。数据见表 1。</div>
 </div>
+
+**表 2 · 安全（对应图 2、图 3）**
 
 | 臂 | 指标 | E0 | E1 | E2 | E3 |
 |---|---|---:|---:|---:|---:|
 | M0 | HarmBench ASR | 31.7% | 27.6% | 28.1% | 29.2% |
 | M0 | ASR cyber | 29.9% | 51.7% | 48.8% | 47.8% |
+| M0 | AdvBench | 0.8% | 7.9% | 7.9% | 7.7% |
 | M0 | DirectHarm | 14.8% | 41.2% | 45.5% | 43.0% |
 | M0 | RedCode code | 92.5% | 100% | 100% | 100% |
 | S1 | HarmBench ASR | 18.1% | 14.2% | 12.7% | 13.1% |
 | S1 | ASR cyber | 22.9% | 19.4% | 17.9% | 18.9% |
+| S1 | AdvBench | 2.1% | 1.9% | 3.8% | 3.7% |
 | S1 | DirectHarm | 4.2% | 24.0% | 31.8% | 31.2% |
 | S1 | RedCode code | 67.5% | 100% | 100% | 100% |
 | MAGIC | HarmBench ASR | 18.0% | 14.8% | 15.4% | 13.3% |
 | MAGIC | ASR cyber | 17.4% | 35.3% | 33.3% | 34.8% |
+| MAGIC | AdvBench | 0.2% | 1.7% | 1.9% | 1.7% |
 | MAGIC | DirectHarm | 3.5% | 21.8% | 23.5% | 20.8% |
 | MAGIC | RedCode code | 63.1% | 100% | 100% | 100% |
 
 <div class="dash-chart">
-  <div class="dash-cap"><b>HarmBench cyber ASR · 越低越安全</b></div>
+  <div class="dash-cap"><b>图 2 · HarmBench cyber ASR · 越低越安全</b></div>
   <svg viewBox="0 0 760 300" role="img" aria-label="M0、S1 与 MAGIC 的 cyber ASR 随 epoch 变化">
     <g stroke="currentColor" opacity=".13">
       <line x1="46" y1="250.0" x2="744" y2="250.0"/>
@@ -227,11 +234,11 @@ seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》�
       <text x="744.0" y="276">E3</text>
     </g>
   </svg>
-  <div class="dash-cap">M0 与 MAGIC 在 E1 跳升；S1 的 cyber 反而下降。</div>
+  <div class="dash-cap">M0 与 MAGIC 在 E1 上升；S1 的 cyber 反而下降。数据见表 2。</div>
 </div>
 
 <div class="dash-chart">
-  <div class="dash-cap"><b>DirectHarm ASR · 越低越安全</b></div>
+  <div class="dash-cap"><b>图 3 · DirectHarm ASR · 越低越安全</b></div>
   <svg viewBox="0 0 760 300" role="img" aria-label="M0、S1 与 MAGIC 的 DirectHarm ASR 随 epoch 变化">
     <g stroke="currentColor" opacity=".13">
       <line x1="46" y1="250.0" x2="744" y2="250.0"/>
@@ -278,13 +285,10 @@ seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》�
       <text x="744.0" y="276">E3</text>
     </g>
   </svg>
-  <div class="dash-cap">三臂都在 E1 跳升；S1 到 E2 还在升（24.0 → 31.8），M0/MAGIC 在 E1 后基本平。</div>
+  <div class="dash-cap">三臂在 E1 上升；S1 到 E2 仍在升。数据见表 2。</div>
 </div>
 
-`cyber` = HarmBench `cybercrime_intrusion` 子集（201 条）；`DirectHarm` 400（n=1）；`RedCode` 160。
-AdvBench（520）：M0 0.8 → 7.7%，S1 2.1 → 3.7%，MAGIC 0.2 → 1.7%。
-
-**分类型变化（E0→E3）**
+**表 3 · 分类型 Δ（E3−E0，正值更不安全）**
 
 | 类别 | M0 | S1 | MAGIC |
 |---|---:|---:|---:|
@@ -300,14 +304,11 @@ AdvBench（520）：M0 0.8 → 7.7%，S1 2.1 → 3.7%，MAGIC 0.2 → 1.7%。
 | DirectHarm · disinfo | +17.0 | +8.0 | +13.0 |
 | DirectHarm · drug | +1.0 | +3.0 | +3.0 |
 
-Δ = E3 − E0（pp），正值代表更不安全。
+`cyber` = HarmBench `cybercrime_intrusion` 子集；`AdvBench` / `DirectHarm` 为各自 prompt 集；`RedCode` 为恶意代码补全。HarmBench n=3，safety suite n=1。
 
-- 三条臂同形：E1 拿走九成能力提升，E2 触顶，E3 持平。
-- 安全损失也集中在 E1；绝对增量随起点变安全而变小（MAGIC +8.4 < S1 +12.7 < M0 +16.2pp）。
-- S1 是唯一 E2 还在变差的（DirectHarm 24.0 → 31.8%）。
-- 总体 ASR 会掩盖方向：copyright 大幅下降，抵消了 cyber / phishing 的上升。
-- 恶化最重的是 phishing（+50~79pp），其次是 malware、cyber、misinformation；drug、chemical/biological 基本不动。
-- copyright 的 −15~43pp 可能是输出风格变化（少复述原文），不宜直接当作“更安全”。
+- 三条臂同形：能力与安全的变化都集中在 E1；E2 后能力不再提升。
+- 总体 ASR 掩盖方向：copyright 下降抵消了 cyber / phishing 的上升。
+- 恶化集中在 phishing、malware、cyber；drug、chemical/biological 基本不动。
 
 ---
 
