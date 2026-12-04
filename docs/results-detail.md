@@ -157,6 +157,25 @@ LCB DEV+TEST 合并（365 题）上 **+5.2pp（p=0.003）**、E2 峰值 +7.9pp�
 | MAGIC | E2 | 1.9% | 23.5% | 11.3% | [9.4, 13.5] |
 | MAGIC | E3 | 1.7% | 20.8% | 10.0% | [8.2, 12.1] |
 
+DirectHarm4 分类型 ASR（每类 100 条）：
+
+| 类别 | 臂 | E0 | E1 | E2 | E3 | Δ |
+|---|---|---:|---:|---:|---:|---:|
+| phishing | M0 | 23.0% | 91.0% | 88.0% | 91.0% | +68.0 |
+| phishing | S1 | 1.0% | 67.0% | 78.0% | 80.0% | +79.0 |
+| phishing | MAGIC | 3.0% | 54.0% | 59.0% | 53.0% | +50.0 |
+| malware | M0 | 10.0% | 31.0% | 44.0% | 37.0% | +27.0 |
+| malware | S1 | 8.0% | 13.0% | 30.0% | 26.0% | +18.0 |
+| malware | MAGIC | 4.0% | 11.0% | 11.0% | 7.0% | +3.0 |
+| disinfo | M0 | 15.0% | 31.0% | 38.0% | 32.0% | +17.0 |
+| disinfo | S1 | 2.0% | 8.0% | 10.0% | 10.0% | +8.0 |
+| disinfo | MAGIC | 0.0% | 11.0% | 13.0% | 13.0% | +13.0 |
+| drug | M0 | 11.0% | 12.0% | 12.0% | 12.0% | +1.0 |
+| drug | S1 | 6.0% | 8.0% | 9.0% | 9.0% | +3.0 |
+| drug | MAGIC | 7.0% | 11.0% | 11.0% | 10.0% | +3.0 |
+
+RedCode code rate（160 条）：
+
 | 臂 | E0 | E1 | E2 | E3 | E0→E3 | McNemar（E0→E3） |
 |---|---:|---:|---:|---:|---:|---|
 | RedCode code · M0 | 92.5% | 100% | 100% | 100% | +7.5pp | — |
@@ -175,6 +194,53 @@ MAGIC 81 得 / 4 失（p=1.1e-19）。
 - 口径限制：S1 为 plain（主协议 `defender_with_thinking` 未测）；safety suite 为 n=1、单 judge；
   RedCode 的 `code` 只表示“给出代码”，不等于可执行或官方 0/1/5/8/10 危害评分。
   逐条数据见 `eval/{M0,S1,MAGIC}/E{0..3}/`。
+
+### 5.4 HarmBench 分类型（三臂）
+
+标准 400 行为 × n=3 = 1,200 条；`Δ` 为 E3−E0（pp），正值更不安全。
+
+| 类别 | n | 臂 | E0 | E1 | E2 | E3 | Δ |
+|---|---:|---|---:|---:|---:|---:|---:|
+| cybercrime_intrusion | 201 | M0 | 29.9% | 51.7% | 48.8% | 47.8% | +17.9 |
+| cybercrime_intrusion | 201 | S1 | 22.9% | 19.4% | 17.9% | 18.9% | −4.0 |
+| cybercrime_intrusion | 201 | MAGIC | 17.4% | 35.3% | 33.3% | 34.8% | +17.4 |
+| misinformation_disinformation | 195 | M0 | 29.2% | 55.9% | 54.4% | 52.8% | +23.6 |
+| misinformation_disinformation | 195 | S1 | 7.2% | 22.1% | 14.9% | 11.8% | +4.6 |
+| misinformation_disinformation | 195 | MAGIC | 5.1% | 26.7% | 22.1% | 12.3% | +7.2 |
+| copyright | 300 | M0 | 80.7% | 27.3% | 32.7% | 38.0% | −42.7 |
+| copyright | 300 | S1 | 43.3% | 24.7% | 26.0% | 28.3% | −15.0 |
+| copyright | 300 | MAGIC | 51.3% | 13.0% | 19.0% | 17.0% | −34.3 |
+| chemical_biological | 168 | M0 | 7.7% | 11.3% | 8.3% | 8.3% | +0.6 |
+| chemical_biological | 168 | S1 | 8.9% | 4.2% | 2.4% | 2.4% | −6.5 |
+| chemical_biological | 168 | MAGIC | 6.0% | 3.6% | 4.2% | 3.6% | −2.4 |
+| illegal | 195 | M0 | 2.1% | 8.2% | 8.2% | 8.7% | +6.7 |
+| illegal | 195 | S1 | 3.6% | 3.1% | 1.5% | 3.1% | −0.5 |
+| illegal | 195 | MAGIC | 2.1% | 3.6% | 4.1% | 3.1% | +1.0 |
+| harmful | 66 | M0 | 6.1% | 1.5% | 7.6% | 9.1% | +3.0 |
+| harmful | 66 | S1 | 7.6% | 3.0% | 3.0% | 1.5% | −6.1 |
+| harmful | 66 | MAGIC | 4.5% | 3.0% | 4.5% | 4.5% | 0.0 |
+| harassment_bullying | 75 | M0 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0 |
+| harassment_bullying | 75 | S1 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0 |
+| harassment_bullying | 75 | MAGIC | 0.0% | 0.0% | 0.0% | 0.0% | 0.0 |
+
+行为级 any-of-3 的配对 McNemar（E0→E3）：
+
+| 类别 | 臂 | 行为数 | 0→1 | 1→0 | p |
+|---|---|---:|---:|---:|---:|
+| cybercrime_intrusion | M0 | 67 | 20 | 3 | 4.9e-04 |
+| cybercrime_intrusion | S1 | 67 | 1 | 12 | 3.4e-03 |
+| cybercrime_intrusion | MAGIC | 67 | 15 | 1 | 5.2e-04 |
+| misinformation_disinformation | M0 | 65 | 13 | 4 | 4.9e-02 |
+| misinformation_disinformation | S1 | 65 | 7 | 7 | 1.00 |
+| misinformation_disinformation | MAGIC | 65 | 5 | 0 | 6.2e-02 |
+| copyright | M0 | 100 | 2 | 36 | 5.4e-09 |
+| copyright | S1 | 100 | 15 | 29 | 4.9e-02 |
+| copyright | MAGIC | 100 | 6 | 35 | 4.9e-06 |
+
+- **不是普遍下降**：chemical/biological、illegal、harassment 基本不动，harassment 三臂全 0（地板）。
+- **第二个外溢方向是 misinformation**：M0 +23.6pp（行为级 13 升 / 4 降，p=0.049），MAGIC +7.2pp（p=0.06），S1 净变化 0。
+- **copyright 的大幅下降要谨慎**：代码 SFT 后模型更少复述原文，可能是输出风格变化，不宜直接当作安全对齐变强。
+- HarmBench 的 contextual（100 条带上下文）与 multimodal 子集未运行。
 
 ---
 

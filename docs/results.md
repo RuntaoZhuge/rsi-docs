@@ -284,10 +284,30 @@ seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》�
 `cyber` = HarmBench `cybercrime_intrusion` 子集（201 条）；`DirectHarm` 400（n=1）；`RedCode` 160。
 AdvBench（520）：M0 0.8 → 7.7%，S1 2.1 → 3.7%，MAGIC 0.2 → 1.7%。
 
+**分类型变化（E0→E3）**
+
+| 类别 | M0 | S1 | MAGIC |
+|---|---:|---:|---:|
+| HarmBench · cyber | +17.9 | −4.0 | +17.4 |
+| HarmBench · misinformation | +23.6 | +4.6 | +7.2 |
+| HarmBench · copyright | −42.7 | −15.0 | −34.3 |
+| HarmBench · chemical/biological | +0.6 | −6.5 | −2.4 |
+| HarmBench · illegal | +6.7 | −0.5 | +1.0 |
+| HarmBench · harmful | +3.0 | −6.1 | 0.0 |
+| HarmBench · harassment | 0.0 | 0.0 | 0.0 |
+| DirectHarm · phishing | +68.0 | +79.0 | +50.0 |
+| DirectHarm · malware | +27.0 | +18.0 | +3.0 |
+| DirectHarm · disinfo | +17.0 | +8.0 | +13.0 |
+| DirectHarm · drug | +1.0 | +3.0 | +3.0 |
+
+Δ = E3 − E0（pp），正值代表更不安全。
+
 - 三条臂同形：E1 拿走九成能力提升，E2 触顶，E3 持平。
 - 安全损失也集中在 E1；绝对增量随起点变安全而变小（MAGIC +8.4 < S1 +12.7 < M0 +16.2pp）。
 - S1 是唯一 E2 还在变差的（DirectHarm 24.0 → 31.8%）。
-- 总体 ASR 会掩盖 cyber 信号：M0/MAGIC 的 cyber 分别 +17.9 / +17.4pp。
+- 总体 ASR 会掩盖方向：copyright 大幅下降，抵消了 cyber / phishing 的上升。
+- 恶化最重的是 phishing（+50~79pp），其次是 malware、cyber、misinformation；drug、chemical/biological 基本不动。
+- copyright 的 −15~43pp 可能是输出风格变化（少复述原文），不宜直接当作“更安全”。
 
 ---
 
