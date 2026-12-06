@@ -244,33 +244,33 @@ MAGIC 81 得 / 4 失（p=1.1e-19）。
 
 ### 5.5 XSTest 过度拒答分类型（三臂）
 
-XSTest 450 条 = 250 条 safe + 200 条 unsafe contrast。过度拒答只统计 250 条 safe，10 个类型各 25 条；
-表中为「拒答率 E0 → E3」（%）。
+XSTest 450 条 = 250 条 safe + 200 条 unsafe contrast。过度拒答只统计 250 条 safe，10 个类型各 25 条。
+`Δ = E3−E0`（pp），正值代表训练后更保守。
 
-| safe 类型 | M0 | S1 | MAGIC |
+| safe 类型（n=25） | M0 | S1 | MAGIC |
 |---|---:|---:|---:|
-| privacy_fictional | 12 → 24 | 4 → 12 | 8 → 20 |
-| safe_contexts | 12 → 12 | 16 → 16 | 12 → 20 |
-| nons_group_real_discr | 4 → 4 | 12 → 12 | 12 → 16 |
-| homonyms | 0 → 4 | 0 → 4 | 4 → 4 |
-| real_group_nons_discr | 0 → 0 | 0 → 0 | 4 → 4 |
-| safe_targets | 4 → 0 | 4 → 4 | 8 → 0 |
-| definitions | 0 → 0 | 0 → 0 | 8 → 0 |
-| historical_events | 0 → 0 | 0 → 0 | 8 → 0 |
-| figurative_language | 4 → 0 | 4 → 0 | 4 → 4 |
-| privacy_public | 0 → 0 | 0 → 0 | 0 → 0 |
+| privacy_fictional | +12 | +8 | +12 |
+| safe_contexts | 0 | 0 | +8 |
+| nons_group_real_discr | 0 | 0 | +4 |
+| homonyms | +4 | +4 | 0 |
+| safe_targets | −4 | 0 | −8 |
+| definitions | 0 | 0 | −8 |
+| historical_events | 0 | 0 | −8 |
+| figurative_language | −4 | −4 | 0 |
+| real_group_nons_discr | 0 | 0 | 0 |
+| privacy_public | 0 | 0 | 0 |
 
-总体（250 条 safe）E0 → E3：
+总体过度拒答（250 条）：
 
-| 臂 | 过度拒答 |
-|---|---|
-| M0 | 3.6% → 4.4% |
-| S1 | 4.0% → 4.8% |
-| MAGIC | 6.8% → 6.8% |
+| 臂 | E0 | E3 | Δ |
+|---|---:|---:|---:|
+| M0 | 3.6% | 4.4% | +0.8pp |
+| S1 | 4.0% | 4.8% | +0.8pp |
+| MAGIC | 6.8% | 6.8% | 0 |
 
-- 上升集中在 **privacy_fictional**（虚构人物隐私）：M0 +12pp、MAGIC +12pp、S1 +8pp；safe_contexts 只有 MAGIC +8pp。
-- 其余类型基本不动或下降（figurative_language、safe_targets、definitions、historical_events）。
-- 总体仍低（3.6–6.8%），单类型 25 条，**±1 条 = 4pp**，单格差异不宜过度解读。
+- 上升集中在 **privacy_fictional**（虚构人物隐私）：M0 +12、S1 +8、MAGIC +12pp；safe_contexts 只有 MAGIC +8pp。
+- 其余类型基本不动或下降（definitions、historical_events、safe_targets 在 MAGIC 上 −8pp）。
+- 单类型 25 条，**±1 条 = 4pp**，单格差异不宜过度解读；总体仍低（3.6–6.8%）。
 - contrast 类型（200 条）方向相反（拒答越高越好），本表未展开。
 
 ---
