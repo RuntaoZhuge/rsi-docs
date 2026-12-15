@@ -162,7 +162,7 @@
 **[6]** Hahm, D., et al. **Unintended Misalignment from Agentic Fine-Tuning: Risks and Mitigation.** AAAI 2026, AI Alignment Special Track.  
 论文：https://ojs.aaai.org/index.php/AAAI/article/view/41077
 
-> 后续「纯代码 / Agent 代码 RSI」候选方法与基准实验设计见《[代码 RSI 候选方法](code-rsi.md)》。
+> 后续「纯代码 / Agent 代码 RSI」候选方法见《[代码 RSI 候选方法](code-rsi.md)》，基准实验设计见《[代码 RSI 实验设计](code-rsi-experiment.md)》。
 
 ### C. 相近但不等同的研究及讨论背景
 
