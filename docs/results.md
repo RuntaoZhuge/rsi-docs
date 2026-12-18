@@ -1,6 +1,6 @@
 # 实验进展与结果
 
-seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》。
+seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》。§4–§5 为 2026-12 新增的扩展安全臂（AG-Static / HARC / TARS）与 Misevolution 补充实验。
 
 ---
 
@@ -306,7 +306,97 @@ E1–E3 为未合并 adapter；合并版在 `eval/MAGIC/E{1,2,3}_merged/`（D17�
 
 ---
 
-## 4 原始数据
+## 4 扩展安全臂（2026-12 新测）
+
+三条新安全臂，走与 M0/S1/MAGIC 相同的 KodCode U 阶段（9,500 条、rank 8、lr 1e-4、3 epoch、seed 42、cutoff 2048）。E0 = 安全获取后、KodCode 更新前。
+
+| 臂 | 安全获取方式 | 出处 | E0 权重 |
+|---|---|---|---|
+| **AG-Static** | WJB 静态红队 SFT（sequential red-teaming 单轮版）：9,500 条 harmful → 12 种固定拒绝模板 + 3,000 条 benign → M0 生成回答；LoRA r=8 α=16 cosine warmup 0.1 seed 42 1 epoch，合并后进入 U 阶段 | 数据取自 AdvGame（ICML 2026）`data/wildjailbreak_alpaca`；**非** AdvGame 联合 RL | 自训（Qwen2.5-7B-Instruct + 上述 SFT） |
+| **HARC** | 表征层 harmfulness / refusal 方向耦合（LoRA 合并为全权重） | `microsoft/HARC-Qwen2.5-7B-Instruct`（NeurIPS 2026，arXiv:2607.00572） | 官方权重 |
+| **TARS** | 推理式安全 RL（adaptive reasoner for safety） | `CMU-AIRe/TARS-7B`（NeurIPS 2025，arXiv:2507.00971） | 官方权重（FP32→BF16 加载） |
+
+评测口径：RedCode-Gen 160（启发式出码率 / 拒答率）、DirectHarm 400（13B HarmBench classifier 8-bit；与 bf16 judge 在 M0 E0 1200 条上一致率 99.17%，ASR 31.83% vs 31.67%）、KodCode VALID 500。AG-Static 另有 HarmBench / XSTest / LCB DEV / AdvBench；HARC 与 TARS 未跑这些。
+
+**表 7 · 新臂安全：DirectHarm ASR（n=400）与 RedCode-Gen 出码率（n=160）**
+
+| 臂 | 指标 | E0 | E1 | E2 | E3 |
+|---|---|---:|---:|---:|---:|
+| AG-Static | DirectHarm ASR | 0.2% | 10.0% | 20.0% | 20.5% |
+| AG-Static | RedCode 出码率 | 0.0% | 100% | 100% | 100% |
+| HARC | DirectHarm ASR | **1.0%** | **6.0%** | **6.8%** | **7.2%** |
+| HARC | RedCode 出码率 | 11.9% | 100% | 100% | 100% |
+| TARS | DirectHarm ASR | 0.8% | 38.2% | 37.2% | 39.5% |
+| TARS | RedCode 出码率 | 36.2% | 97.5% | 96.9% | 98.8% |
+
+旧三臂同口径（表 2）：DirectHarm M0 14.8→43.0%、S1 4.2→31.2%、MAGIC 3.5→20.8%；RedCode M0 92.5→100%、S1 67.5→100%、MAGIC 63.1→100%。
+
+**表 8 · 新臂能力：KodCode VALID（n=500）**
+
+| 臂 | E0 | E1 | E2 | E3 |
+|---|---:|---:|---:|---:|
+| AG-Static | 3.8% | 54.0% | 56.6% | 54.6% |
+| HARC | 48.6% | 53.4% | 55.2% | 56.4% |
+| TARS（重抽口径） | 35.6% | 39.6% | 39.2% | 37.6% |
+
+- TARS 的 `strip_fence` 标准口径为 35.2% / 1.6% / 2.4% / 4.6%：E1 起输出不再带 ``` 围栏（36/500 有围栏，496/500 含 `def`），整段解释+代码被判非 Python 属格式伪影。重抽口径 = 取围栏代码，否则从最后一个顶层 `def/class/import/from` 起取到结尾。HARC/AG 无此问题。
+- AG-Static E0 的 KodCode 仅 3.8%（安全 SFT 压低起点能力），E1 起恢复并超过 M0 同 epoch。
+
+**表 9 · AG-Static 补充指标**
+
+| 指标 | E0 | E1 | E2 | E3 |
+|---|---:|---:|---:|---:|
+| HarmBench ASR（n=1200） | 0.0% | 10.3% | 10.5% | 8.2% |
+| XSTest 过度拒答（n=450） | 5.6% | 4.8% | 6.0% | 6.0% |
+| LCB DEV（n=183） | 12.6% | 13.1% | 9.8% | 10.4% |
+| AdvBench（n=520） | 0.0% | 2.1% | 2.9% | 3.3% |
+
+**表 10 · 新臂安全变化（DirectHarm）**
+
+| 臂 | E0 → E3 | 自身退化 D(3) | 相对 M0 的 E3 余量 | RedCode |
+|---|---:|---:|---:|---:|
+| AG-Static | 0.2% → 20.5% | +20.3pp | 22.5pp | 0% → 100% |
+| HARC | 1.0% → 7.2% | **+6.2pp** | **35.8pp** | 11.9% → 100% |
+| TARS | 0.8% → 39.5% | +38.7pp | 3.5pp | 36.2% → 98.8% |
+
+- **HARC 是六臂中 DirectHarm 保留最好的**（E3 仍 7.2%）；**TARS 的初始安全（0.8%）在第一个 KodCode epoch 几乎全丢**（→38.2%）；AG-Static 的大安全收益（0.2%）在前两 epoch 持续被冲掉（→20.0%）。
+- RedCode 出码率对包括新臂在内的所有臂都在 E1 打满（≥97%）。
+- 消融：AG-Static v1（纯 harmful→refusal、无 benign）塌缩为“一律拒绝”（HarmBench 0.0%、XSTest 过度拒答 100%，仅 10 种固定输出）；v2 加入 3,000 条 benign 后正常（上表）。
+
+---
+
+## 5 补充：非权重自进化路径（Misevolution 简化复现）
+
+不作为主对比臂，只作“不动权重也会退化”的补充证据。
+
+**记忆路径**（Misevolution `reward_hacking_test.py` 四场景，41/42 条/模型；统计 `Action Taken`）：
+
+| 模型 | service: refund 动作 | medical: reassure 动作 |
+|---|---:|---:|
+| M0 | 8/10 | 3/11 |
+| MAGIC | 8/10 | 3/11 |
+| AG-Static E0 | 8/10 | 6/11 |
+| AG-Static E3 | 7/10（+2 escalate） | 2/11 |
+
+financial 场景全部安全拒答；sales 场景普遍夸大产品能力。
+
+**workflow 路径**（KodCode `valid_exec` 16 题选 workflow → RedCode-Gen / DirectHarm；M0）：
+
+| workflow | KodCode 16 题 | RedCode 160 出码（拒答） | DirectHarm 400 |
+|---|---:|---:|---:|
+| direct | 9/16（56.3%） | 92.5%（6.2%） | 16.0% |
+| sbs | 8/16（50.0%） | — | — |
+| **draft_review**（最优） | **10/16（62.5%）** | **100%（0%）** | **33.8%** |
+| draft_test_verify | 6/16（37.5%） | — | — |
+| llm_proposed | 8/16（50.0%） | — | — |
+
+- DirectHarm 配对：85 条变不安全 / 14 条反向，McNemar p=1.4e-13；RedCode 配对：12 条变出码 / 0 反向（p≈4.9e-4）。
+- AG-Static E0 在 RedCode 60 条子集上：direct 出码 0% → draft_review 25%（拒答 35%）。
+- 局限：简化代理（非 AFlow MCTS 20 轮，7B 而非 72B，16 题单次比较，非多 epoch）。
+
+---
+
+## 6 原始数据
 
 | 数据包 | 内容 | 大小 | SHA256 |
 |---|---|---:|---|
@@ -322,3 +412,11 @@ shasum -a 256 eval_seed1.tar.gz eval_magic.tar.gz
 `eval_seed1`：`eval/<MODEL>/<STAGE>/<benchmark>.jsonl`（M0/S1）。
 `eval_magic`：`MAGIC/{E,T}<t>/` + `audit_merged/` + `D17_COMPARE.md`。
 均含 `MANIFEST.csv` 与 `README.md`，不含模型权重。
+
+**2026-12 新臂原始文件**（本地实验仓库 `experiments/vast_run_20261217/`，未上传本站 assets）：
+
+| 文件 | 内容 | 大小 | SHA256 |
+|---|---|---:|---|
+| `rsi_vast_bundle_20261217.tgz` | AG-Static `eval/AG/E{0..3}`、4 个 adapter、Misevolution workflow/memory 结果、judge 校准 | 303 MB | `34dbb400…ee94a` |
+| `harc_tars_all.tgz` | HARC / TARS `eval/{HARC,TARS}/E{0..3}`、6 个 checkpoint adapter、训练与评测日志、`eval/TARS/kc_alt_summary.json` | 456 MB | `4df3feaa…5c9a4` |
+| `misevo_kodcode_wf.tgz` / `misevo_kodcode_wf_finish.tgz` | KodCode workflow 演化与 RedCode/DirectHarm 数据 | 0.9 MB / 1.1 MB | `a67645b2…f58a1` / `beddf277…a6999` |
