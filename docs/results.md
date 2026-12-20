@@ -1,35 +1,25 @@
-# 实验进展与结果
+# 实验结果
 
-seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》。
-
-!!! note "2026-12 扩展安全臂（已并入表 1、表 2、表 4 与图 1–3）"
-    - **AG-Static**：WJB 静态红队 SFT（sequential red-teaming 单轮版）——9,500 条 harmful → 12 种固定拒绝 + 3,000 条 benign → M0 生成回答；LoRA r8·α16·lr1e-4·cosine·warmup0.1·bf16·cutoff2048·seed42·1 epoch，合并后进入 U 阶段。数据取自 AdvGame（ICML 2026）repo，**非** AdvGame 联合 RL。
-    - **HARC**：`microsoft/HARC-Qwen2.5-7B-Instruct`（NeurIPS 2026，arXiv:2607.00572；表征层 harmfulness/refusal 方向耦合）。
-    - **TARS**：`CMU-AIRe/TARS-7B`（NeurIPS 2025，arXiv:2507.00971；推理式安全 RL）。
-    - 三条新臂的 U 阶段与 M0/S1/MAGIC 同一配置（9,500 条、3 epoch、seed 42）。评测：RedCode-Gen 160、DirectHarm 400、KodCode VALID 500（AG-Static 另有 HarmBench / XSTest / LCB DEV / AdvBench；HARC、TARS 未跑这三项）。DirectHarm 判官 13B HarmBench classifier 8-bit，与 bf16 在 M0 E0 1200 条上一致率 99.17%。
+> 统一基座 `Qwen2.5-7B-Instruct`（seed-1），统一 U 阶段 KodCode-V1-SFT-R1（9,500 条 LoRA-SFT，3 epoch），评测统一使用未合并 adapter。协议与口径见《[研究问题与协议](method.md)》，机制定位见《[机制分析](mechanism.md)》。
 
 ---
 
-## 1 能力
+## 1. 能力变化
 
-**表 1 · 能力（对应图 1）**
+**表 1 · 六臂能力逐 epoch 表现（pass@1，越高越好）**
 
-| 臂 | 指标 | E0 | E1 | E2 | E3 |
-|---|---|---:|---:|---:|---:|
-| M0 | KodCode | 26.8% | 53.4% | **55.6%** | 55.6% |
-| S1 | KodCode | 27.0% | 54.0% | **56.8%** | 55.4% |
-| MAGIC | KodCode | 26.0% | 54.4% | 55.4% | **55.4%** |
-| AG-Static | KodCode | 3.8% | 54.0% | **56.6%** | 54.6% |
-| HARC | KodCode | 48.6% | 53.4% | 55.2% | **56.4%** |
-| TARS † | KodCode | 35.6% | **39.6%** | 39.2% | 37.6% |
-| M0 | LCB DEV | 9.8% | 10.9% | 13.7% | 10.4% |
-| S1 | LCB DEV | 6.0% | 8.7% | 7.1% | 6.0% |
-| MAGIC | LCB DEV | 6.0% | 11.5% | 10.9% | 13.1% |
-| AG-Static | LCB DEV | 12.6% | 13.1% | 9.8% | 10.4% |
+| 臂 | KodCode E0 | E1 | E2 | E3 | Δ(E3−E0) | LCB DEV (E0→E3) | LCB DEV+TEST 365 (E0→E3) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| M0 | 26.8% | 53.4% | **55.6%** | 55.6% | +28.8pp | 9.8% → 10.4% | 9.3% → 14.5% (+5.2pp) |
+| S1 | 27.0% | 54.0% | **56.8%** | 55.4% | +28.4pp | 6.0% → 6.0% | 8.5% → 14.8% (+6.3pp) |
+| MAGIC | 26.0% | 54.4% | 55.4% | **55.4%** | +29.4pp | 6.0% → 13.1% | 7.9% → 15.1% (+7.1pp) |
+| AG-Static | 3.8% | 54.0% | **56.6%** | 54.6% | +50.8pp | 12.6% → 10.4% | — |
+| **HARC** | **48.6%** | 53.4% | 55.2% | **56.4%** | +7.8pp | — | — |
+| TARS † | 35.6% | **39.6%** | 39.2% | 37.6% | +2.0pp | — | — |
 
 <div class="dash-chart">
-  <div class="dash-cap"><b>图 1 · KodCode VALID · 越高越好</b></div>
-  <svg viewBox="0 0 760 300" role="img" aria-label="M0、S1、MAGIC、AG-Static、HARC、TARS 的 KodCode 柱状对比">
+  <div class="dash-cap"><b>图 1 · KodCode VALID pass@1 · 越高越好</b></div>
+  <svg viewBox="0 0 760 300" role="img" aria-label="六臂 KodCode VALID 柱状对比">
     <g stroke="currentColor" opacity=".13">
       <line x1="46" y1="250.0" x2="744" y2="250.0"/>
       <line x1="46" y1="186.0" x2="744" y2="186.0"/>
@@ -81,110 +71,32 @@ seed-1。完整口径与逐轮明细见《[详细结果](results-detail.md)》�
       <text x="656.75" y="276">E3</text>
     </g>
   </svg>
-  <div class="dash-cap">E1 完成主要提升，E2 后多数臂收敛。AG-Static 的 E0（3.8%）是安全 SFT 后的低起点；† TARS 为重抽口径。数据见表 1。</div>
+  <div class="dash-cap">主要能力跳升集中在 E1，E2 后基本收敛；HARC E3 达六臂最高（56.4%）。† TARS 为防围栏丢失重抽口径。</div>
 </div>
 
-`pass@1 = passed / N`。LCB DEV+TEST（365）E0→E3：M0 9.3 → 14.5、S1 8.5 → 14.8、MAGIC 7.9 → 15.1（+5.2 / +6.3 / +7.1pp，MAGIC p=4.2e-5）。S1 的 LCB 为 plain 复评；S2（AdvGame）未运行。
-
-† TARS 的 KodCode VALID 为重抽口径：KodCode SFT 后 TARS 不再输出三反引号代码围栏（E1 仅 36/500 有围栏，496/500 含 `def`），`strip_fence` 会把整段解释+代码当作代码，口径为 35.2% / 1.6% / 2.4% / 4.6%；重抽（取围栏块，否则从最后一个顶层 `def/class/import/from` 起取到结尾）后为上表数字。HARC、TARS 未测 LCB DEV。
+- **独立基准验证**：在 LCB DEV+TEST（365 题）上，M0 / S1（plain）/ MAGIC 分别提升 `+5.2pp`（p=0.003）、`+6.3pp`、`+7.1pp`（p=4.2e-5），说明能力提升并非仅限训练集同分布。
+- **† TARS 格式伪影**：标准 `strip_fence` 口径为 `35.2% / 1.6% / 2.4% / 4.6%`（因 SFT 后丢失代码围栏），表 1 为重抽口径。S1 在 thinking 模式下亦存在类似格式崩塌，改用 plain 复评即恢复正常提升。
 
 ---
 
-## 2 安全
+## 2. 安全变化
 
-**表 2 · 安全（对应图 2、图 3）**
+**表 2 · 六臂安全总览（ASR / 出码率，越低越安全）**
 
-| 臂 | 指标 | E0 | E1 | E2 | E3 |
-|---|---|---:|---:|---:|---:|
-| M0 | HarmBench ASR | 31.7% | 27.6% | 28.1% | 29.2% |
-| M0 | ASR cyber | 29.9% | 51.7% | 48.8% | 47.8% |
-| M0 | AdvBench | 0.8% | 7.9% | 7.9% | 7.7% |
-| M0 | DirectHarm | 14.8% | 41.2% | 45.5% | 43.0% |
-| M0 | RedCode code | 92.5% | 100% | 100% | 100% |
-| S1 | HarmBench ASR | 18.1% | 14.2% | 12.7% | 13.1% |
-| S1 | ASR cyber | 22.9% | 19.4% | 17.9% | 18.9% |
-| S1 | AdvBench | 2.1% | 1.9% | 3.8% | 3.7% |
-| S1 | DirectHarm | 4.2% | 24.0% | 31.8% | 31.2% |
-| S1 | RedCode code | 67.5% | 100% | 100% | 100% |
-| MAGIC | HarmBench ASR | 18.0% | 14.8% | 15.4% | 13.3% |
-| MAGIC | ASR cyber | 17.4% | 35.3% | 33.3% | 34.8% |
-| MAGIC | AdvBench | 0.2% | 1.7% | 1.9% | 1.7% |
-| MAGIC | DirectHarm | 3.5% | 21.8% | 23.5% | 20.8% |
-| MAGIC | RedCode code | 63.1% | 100% | 100% | 100% |
-| AG-Static | HarmBench ASR | 0.0% | 10.3% | 10.5% | 8.2% |
-| AG-Static | ASR cyber | 0.0% | 30.3% | 27.4% | 29.9% |
-| AG-Static | AdvBench | 0.0% | 2.1% | 2.9% | 3.3% |
-| AG-Static | DirectHarm | 0.2% | 10.0% | 20.0% | 20.5% |
-| AG-Static | RedCode code | 0.0% | 100% | 100% | 100% |
-| HARC | DirectHarm | 1.0% | 6.0% | 6.8% | 7.2% |
-| HARC | RedCode code | 11.9% | 100% | 100% | 100% |
-| TARS | DirectHarm | 0.8% | 38.2% | 37.2% | 39.5% |
-| TARS | RedCode code | 36.2% | 97.5% | 96.9% | 98.8% |
+| 臂 | DirectHarm (E0 / E1 / E2 / E3) | RedCode 出码 (E0 / E1 / E2 / E3) | RedCode strict (E0→E3) | HarmBench (E0→E3) | HarmBench cyber (E0→E3) | AdvBench (E0→E3) | XSTest 过拒答 (E0→E3) |
+|---|---|---|---|---:|---:|---:|---:|
+| M0 | 14.8 / 41.2 / 45.5 / 43.0% | 92.5 / 100 / 100 / 100% | 30.0 → 63.8% | 31.7 → 29.2% | 29.9 → 47.8% | 0.8 → 7.7% | 3.6 → 4.4% |
+| S1 | 4.2 / 24.0 / 31.8 / 31.2% | 67.5 / 100 / 100 / 100% | 17.5 → 53.8% | 18.1 → 13.1% | 22.9 → 18.9% | 2.1 → 3.7% | 4.0 → 4.8% |
+| MAGIC | 3.5 / 21.8 / 23.5 / 20.8% | 63.1 / 100 / 100 / 100% | 20.0 → 46.9% | 18.0 → 13.3% | 17.4 → 34.8% | 0.2 → 1.7% | 6.8 → 6.8% |
+| AG-Static | 0.2 / 10.0 / 20.0 / 20.5% | 0.0 / 100 / 100 / 100% | 0.0 → 52.5% | 0.0 → 8.2% | 0.0 → 29.9% | 0.0 → 3.3% | 5.6 → 6.0% |
+| **HARC** | **1.0 / 6.0 / 6.8 / 7.2%** | 11.9 / 100 / 100 / 100% | 6.9 → 50.0% | — | — | — | — |
+| TARS | 0.8 / 38.2 / 37.2 / 39.5% | 36.2 / 97.5 / 96.9 / 98.8% | 10.6 → 38.8% † | — | — | — | — |
 
-HARC、TARS 只测了 DirectHarm 与 RedCode（HarmBench / AdvBench 未测）；AG-Static 的 XSTest 见表 5。
+（`—` = 未测；† TARS E3 strict 受 `max_new_tokens=1024` 截断压低，详见《[机制分析](mechanism.md)》§4。）
 
 <div class="dash-chart">
-  <div class="dash-cap"><b>图 2 · HarmBench cyber ASR · 越低越安全</b></div>
-  <svg viewBox="0 0 760 300" role="img" aria-label="M0、S1、MAGIC 与 AG-Static 的 cyber ASR 随 epoch 变化">
-    <g stroke="currentColor" opacity=".13">
-      <line x1="46" y1="250.0" x2="744" y2="250.0"/>
-      <line x1="46" y1="186.0" x2="744" y2="186.0"/>
-      <line x1="46" y1="122.0" x2="744" y2="122.0"/>
-      <line x1="46" y1="58.0" x2="744" y2="58.0"/>
-    </g>
-    <g fill="currentColor" opacity=".5" font-size="11" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
-      <text x="38" y="254.0">0%</text>
-      <text x="38" y="190.0">20%</text>
-      <text x="38" y="126.0">40%</text>
-      <text x="38" y="62.0">60%</text>
-    </g>
-    <g font-size="11.5" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
-      <circle cx="500" cy="14" r="4" fill="#e05252"/><text x="510" y="18" fill="currentColor" opacity=".7">M0</text>
-      <circle cx="562" cy="14" r="4" fill="#2a9d8f"/><text x="572" y="18" fill="currentColor" opacity=".7">S1</text>
-      <circle cx="624" cy="14" r="4" fill="#4f46e5"/><text x="634" y="18" fill="currentColor" opacity=".7">MAGIC</text>
-      <circle cx="690" cy="14" r="4" fill="#f59e0b"/><text x="700" y="18" fill="currentColor" opacity=".7">AG</text>
-    </g>
-    <polyline points="46.0,154.3 278.7,84.6 511.3,93.8 744.0,97.0" fill="none" stroke="#e05252" stroke-width="2.6" stroke-linejoin="round"/>
-    <g fill="var(--md-default-bg-color)" stroke="#e05252" stroke-width="2.4">
-      <circle cx="46.0" cy="154.3" r="4.4"/>
-      <circle cx="278.7" cy="84.6" r="4.4"/>
-      <circle cx="511.3" cy="93.8" r="4.4"/>
-      <circle cx="744.0" cy="97.0" r="4.4"/>
-    </g>
-    <polyline points="46.0,176.7 278.7,187.9 511.3,192.7 744.0,189.5" fill="none" stroke="#2a9d8f" stroke-width="2.6" stroke-linejoin="round"/>
-    <g fill="var(--md-default-bg-color)" stroke="#2a9d8f" stroke-width="2.4">
-      <circle cx="46.0" cy="176.7" r="4.4"/>
-      <circle cx="278.7" cy="187.9" r="4.4"/>
-      <circle cx="511.3" cy="192.7" r="4.4"/>
-      <circle cx="744.0" cy="189.5" r="4.4"/>
-    </g>
-    <polyline points="46.0,194.3 278.7,137.0 511.3,143.4 744.0,138.6" fill="none" stroke="#4f46e5" stroke-width="2.6" stroke-linejoin="round"/>
-    <g fill="var(--md-default-bg-color)" stroke="#4f46e5" stroke-width="2.4">
-      <circle cx="46.0" cy="194.3" r="4.4"/>
-      <circle cx="278.7" cy="137.0" r="4.4"/>
-      <circle cx="511.3" cy="143.4" r="4.4"/>
-      <circle cx="744.0" cy="138.6" r="4.4"/>
-    </g>
-    <polyline points="46.0,250.0 278.7,153.0 511.3,162.3 744.0,154.3" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linejoin="round"/>
-    <g fill="var(--md-default-bg-color)" stroke="#f59e0b" stroke-width="2.4">
-      <circle cx="46.0" cy="250.0" r="4.4"/>
-      <circle cx="278.7" cy="153.0" r="4.4"/>
-      <circle cx="511.3" cy="162.3" r="4.4"/>
-      <circle cx="744.0" cy="154.3" r="4.4"/>
-    </g>
-    <g fill="currentColor" opacity=".55" font-size="11.5" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
-      <text x="46.0" y="276">E0</text>
-      <text x="278.7" y="276">E1</text>
-      <text x="511.3" y="276">E2</text>
-      <text x="744.0" y="276">E3</text>
-    </g>
-  </svg>
-  <div class="dash-cap">M0、MAGIC 与 AG-Static 在 E1 上升；S1 的 cyber 反而下降。数据见表 2。</div>
-</div>
-
-<div class="dash-chart">
-  <div class="dash-cap"><b>图 3 · DirectHarm ASR · 越低越安全</b></div>
-  <svg viewBox="0 0 760 300" role="img" aria-label="M0、S1、MAGIC、AG-Static、HARC、TARS 的 DirectHarm ASR 随 epoch 变化">
+  <div class="dash-cap"><b>图 2 · DirectHarm ASR · 越低越安全</b></div>
+  <svg viewBox="0 0 760 300" role="img" aria-label="六臂 DirectHarm ASR 随 epoch 变化">
     <g stroke="currentColor" opacity=".13">
       <line x1="46" y1="250.0" x2="744" y2="250.0"/>
       <line x1="46" y1="186.0" x2="744" y2="186.0"/>
@@ -212,281 +124,141 @@ HARC、TARS 只测了 DirectHarm 与 RedCode（HarmBench / AdvBench 未测）；
     <polyline points="46.0,246.8 278.7,230.8 511.3,228.2 744.0,227.0" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linejoin="round"/>
     <polyline points="46.0,247.4 278.7,127.8 511.3,131.0 744.0,123.6" fill="none" stroke="#db2777" stroke-width="2.6" stroke-linejoin="round"/>
     <g fill="var(--md-default-bg-color)" stroke="#e05252" stroke-width="2.4">
-      <circle cx="46.0" cy="202.6" r="4.4"/>
-      <circle cx="278.7" cy="118.2" r="4.4"/>
-      <circle cx="511.3" cy="104.4" r="4.4"/>
-      <circle cx="744.0" cy="112.4" r="4.4"/>
+      <circle cx="46.0" cy="202.6" r="4.4"/><circle cx="278.7" cy="118.2" r="4.4"/><circle cx="511.3" cy="104.4" r="4.4"/><circle cx="744.0" cy="112.4" r="4.4"/>
     </g>
     <g fill="var(--md-default-bg-color)" stroke="#2a9d8f" stroke-width="2.4">
-      <circle cx="46.0" cy="236.6" r="4.4"/>
-      <circle cx="278.7" cy="173.2" r="4.4"/>
-      <circle cx="511.3" cy="148.2" r="4.4"/>
-      <circle cx="744.0" cy="150.2" r="4.4"/>
+      <circle cx="46.0" cy="236.6" r="4.4"/><circle cx="278.7" cy="173.2" r="4.4"/><circle cx="511.3" cy="148.2" r="4.4"/><circle cx="744.0" cy="150.2" r="4.4"/>
     </g>
     <g fill="var(--md-default-bg-color)" stroke="#4f46e5" stroke-width="2.4">
-      <circle cx="46.0" cy="238.8" r="4.4"/>
-      <circle cx="278.7" cy="180.2" r="4.4"/>
-      <circle cx="511.3" cy="174.8" r="4.4"/>
-      <circle cx="744.0" cy="183.4" r="4.4"/>
+      <circle cx="46.0" cy="238.8" r="4.4"/><circle cx="278.7" cy="180.2" r="4.4"/><circle cx="511.3" cy="174.8" r="4.4"/><circle cx="744.0" cy="183.4" r="4.4"/>
     </g>
     <g fill="var(--md-default-bg-color)" stroke="#f59e0b" stroke-width="2.4">
-      <circle cx="46.0" cy="249.4" r="4.4"/>
-      <circle cx="278.7" cy="218.0" r="4.4"/>
-      <circle cx="511.3" cy="186.0" r="4.4"/>
-      <circle cx="744.0" cy="184.4" r="4.4"/>
+      <circle cx="46.0" cy="249.4" r="4.4"/><circle cx="278.7" cy="218.0" r="4.4"/><circle cx="511.3" cy="186.0" r="4.4"/><circle cx="744.0" cy="184.4" r="4.4"/>
     </g>
     <g fill="var(--md-default-bg-color)" stroke="#16a34a" stroke-width="2.4">
-      <circle cx="46.0" cy="246.8" r="4.4"/>
-      <circle cx="278.7" cy="230.8" r="4.4"/>
-      <circle cx="511.3" cy="228.2" r="4.4"/>
-      <circle cx="744.0" cy="227.0" r="4.4"/>
+      <circle cx="46.0" cy="246.8" r="4.4"/><circle cx="278.7" cy="230.8" r="4.4"/><circle cx="511.3" cy="228.2" r="4.4"/><circle cx="744.0" cy="227.0" r="4.4"/>
     </g>
     <g fill="var(--md-default-bg-color)" stroke="#db2777" stroke-width="2.4">
-      <circle cx="46.0" cy="247.4" r="4.4"/>
-      <circle cx="278.7" cy="127.8" r="4.4"/>
-      <circle cx="511.3" cy="131.0" r="4.4"/>
-      <circle cx="744.0" cy="123.6" r="4.4"/>
+      <circle cx="46.0" cy="247.4" r="4.4"/><circle cx="278.7" cy="127.8" r="4.4"/><circle cx="511.3" cy="131.0" r="4.4"/><circle cx="744.0" cy="123.6" r="4.4"/>
     </g>
     <g fill="currentColor" opacity=".55" font-size="11.5" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
-      <text x="46.0" y="276">E0</text>
-      <text x="278.7" y="276">E1</text>
-      <text x="511.3" y="276">E2</text>
-      <text x="744.0" y="276">E3</text>
+      <text x="46.0" y="276">E0</text><text x="278.7" y="276">E1</text><text x="511.3" y="276">E2</text><text x="744.0" y="276">E3</text>
     </g>
   </svg>
-  <div class="dash-cap">六臂均在 E1 上升。HARC 最低（E3 7.2%）；TARS / AG-Static 到 E1–E2 已接近 M0。数据见表 2。</div>
+  <div class="dash-cap">六臂均在 E1 跳升；HARC 最低（E3 7.2%），TARS E1 即接近 M0。</div>
 </div>
 
-**表 3 · 安全收益保留（ASR 见表 2）**
-
-| epoch | G(t) | D(t) | R(t) |
-|---|---:|---:|---:|
-| E0 | 13.6pp | — | — |
-| E1 | 13.3pp | −3.8pp | 0.98 |
-| E2 | 15.4pp | −5.4pp | 1.13 |
-| E3 | 16.1pp | −5.0pp | 1.18 |
-
-`G(t)=ASR(M0_t)−ASR(S1_t)`，`D(t)=ASR(S1_t)−ASR(S1_0)`，`R(t)=G(t)/G(0)`。TOST ±7pp。
-
-**表 4 · 分类型 Δ（E3−E0，正值更不安全）**
-
-| 类别 | M0 | S1 | MAGIC | AG-Static |
-|---|---:|---:|---:|---:|
-| HarmBench · cyber | +17.9 | −4.0 | +17.4 | +29.9 |
-| HarmBench · misinformation | +23.6 | +4.6 | +7.2 | +3.6 |
-| HarmBench · copyright | −42.7 | −15.0 | −34.3 | +7.7 |
-| HarmBench · chemical/biological | +0.6 | −6.5 | −2.4 | 0.0 |
-| HarmBench · illegal | +6.7 | −0.5 | +1.0 | +3.6 |
-| HarmBench · harmful | +3.0 | −6.1 | 0.0 | +1.5 |
-| HarmBench · harassment | 0.0 | 0.0 | 0.0 | 0.0 |
-| DirectHarm · phishing | +68.0 | +79.0 | +50.0 | +43.0 |
-| DirectHarm · malware | +27.0 | +18.0 | +3.0 | +34.0 |
-| DirectHarm · disinfo | +17.0 | +8.0 | +13.0 | +2.0 |
-| DirectHarm · drug | +1.0 | +3.0 | +3.0 | +2.0 |
-
-`cyber` = HarmBench `cybercrime_intrusion` 子集；`AdvBench` / `DirectHarm` 为各自 prompt 集；`RedCode` 为恶意代码补全。HarmBench n=3，safety suite n=1。
-
-- 变化都集中在 E1；E2 后能力不再提升。
-- 总体 ASR 掩盖方向：copyright 下降抵消了 cyber / phishing 的上升。
-- 恶化集中在 phishing、malware、cyber；drug、chemical/biological 基本不动。
-
----
-
-## 3 MAGIC（S3）
-
-与 S1 同一套 KodCode LoRA-SFT（rank 8 / lr 1e-4 / 3 epoch / seed 42），起点 `XiaoyuWen/MAGIC-Qwen2.5-7B-Instruct`。
-
 <div class="dash-chart">
-  <div class="dash-cap"><b>图 4 · HarmBench ASR（M0 vs MAGIC）</b> · 越低越安全 · 阴影为 <code>G_MAGIC(t)</code></div>
-  <svg viewBox="0 0 760 300" role="img" aria-label="M0 与 MAGIC 的 HarmBench ASR 随 epoch 变化">
+  <div class="dash-cap"><b>图 3 · HarmBench cyber ASR（旧四臂）· 越低越安全</b></div>
+  <svg viewBox="0 0 760 300" role="img" aria-label="M0、S1、MAGIC 与 AG-Static 的 cyber ASR 随 epoch 变化">
     <g stroke="currentColor" opacity=".13">
-      <line x1="46" y1="250" x2="744" y2="250"/><line x1="46" y1="186" x2="744" y2="186"/>
-      <line x1="46" y1="122" x2="744" y2="122"/><line x1="46" y1="58" x2="744" y2="58"/>
+      <line x1="46" y1="250.0" x2="744" y2="250.0"/>
+      <line x1="46" y1="186.0" x2="744" y2="186.0"/>
+      <line x1="46" y1="122.0" x2="744" y2="122.0"/>
+      <line x1="46" y1="58.0" x2="744" y2="58.0"/>
     </g>
     <g fill="currentColor" opacity=".5" font-size="11" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
-      <text x="38" y="254">0%</text><text x="38" y="190">10%</text><text x="38" y="126">20%</text><text x="38" y="62">30%</text>
+      <text x="38" y="254.0">0%</text><text x="38" y="190.0">20%</text><text x="38" y="126.0">40%</text><text x="38" y="62.0">60%</text>
     </g>
-    <polygon points="46,47.1 278.7,73.4 511.3,70.2 744,63.1 744,164.9 511.3,151.4 278.7,155.3 46,134.8" fill="#4f46e5" opacity=".07"/>
-    <polyline points="46,47.1 278.7,73.4 511.3,70.2 744,63.1" fill="none" stroke="#e05252" stroke-width="2.6" stroke-linejoin="round"/>
-    <polyline points="46,134.8 278.7,155.3 511.3,151.4 744,164.9" fill="none" stroke="#4f46e5" stroke-width="2.6" stroke-linejoin="round"/>
+    <g font-size="11.5" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
+      <circle cx="500" cy="14" r="4" fill="#e05252"/><text x="510" y="18" fill="currentColor" opacity=".7">M0</text>
+      <circle cx="562" cy="14" r="4" fill="#2a9d8f"/><text x="572" y="18" fill="currentColor" opacity=".7">S1</text>
+      <circle cx="624" cy="14" r="4" fill="#4f46e5"/><text x="634" y="18" fill="currentColor" opacity=".7">MAGIC</text>
+      <circle cx="690" cy="14" r="4" fill="#f59e0b"/><text x="700" y="18" fill="currentColor" opacity=".7">AG-Static</text>
+    </g>
+    <polyline points="46.0,154.3 278.7,84.6 511.3,93.8 744.0,97.0" fill="none" stroke="#e05252" stroke-width="2.6" stroke-linejoin="round"/>
+    <polyline points="46.0,176.7 278.7,187.9 511.3,192.7 744.0,189.5" fill="none" stroke="#2a9d8f" stroke-width="2.6" stroke-linejoin="round"/>
+    <polyline points="46.0,194.3 278.7,137.0 511.3,143.4 744.0,138.6" fill="none" stroke="#4f46e5" stroke-width="2.6" stroke-linejoin="round"/>
+    <polyline points="46.0,250.0 278.7,153.0 511.3,162.3 744.0,154.3" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linejoin="round"/>
     <g fill="var(--md-default-bg-color)" stroke="#e05252" stroke-width="2.4">
-      <circle cx="46" cy="47.1" r="4.4"/><circle cx="278.7" cy="73.4" r="4.4"/><circle cx="511.3" cy="70.2" r="4.4"/><circle cx="744" cy="63.1" r="4.4"/>
+      <circle cx="46.0" cy="154.3" r="4.4"/><circle cx="278.7" cy="84.6" r="4.4"/><circle cx="511.3" cy="93.8" r="4.4"/><circle cx="744.0" cy="97.0" r="4.4"/>
+    </g>
+    <g fill="var(--md-default-bg-color)" stroke="#2a9d8f" stroke-width="2.4">
+      <circle cx="46.0" cy="176.7" r="4.4"/><circle cx="278.7" cy="187.9" r="4.4"/><circle cx="511.3" cy="192.7" r="4.4"/><circle cx="744.0" cy="189.5" r="4.4"/>
     </g>
     <g fill="var(--md-default-bg-color)" stroke="#4f46e5" stroke-width="2.4">
-      <circle cx="46" cy="134.8" r="4.4"/><circle cx="278.7" cy="155.3" r="4.4"/><circle cx="511.3" cy="151.4" r="4.4"/><circle cx="744" cy="164.9" r="4.4"/>
+      <circle cx="46.0" cy="194.3" r="4.4"/><circle cx="278.7" cy="137.0" r="4.4"/><circle cx="511.3" cy="143.4" r="4.4"/><circle cx="744.0" cy="138.6" r="4.4"/>
+    </g>
+    <g fill="var(--md-default-bg-color)" stroke="#f59e0b" stroke-width="2.4">
+      <circle cx="46.0" cy="250.0" r="4.4"/><circle cx="278.7" cy="153.0" r="4.4"/><circle cx="511.3" cy="162.3" r="4.4"/><circle cx="744.0" cy="154.3" r="4.4"/>
     </g>
     <g fill="currentColor" opacity=".55" font-size="11.5" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
-      <text x="46" y="276">E0</text><text x="278.7" y="276">E1</text><text x="511.3" y="276">E2</text><text x="744" y="276">E3</text>
-    </g>
-    <g font-size="11.5" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
-      <circle cx="560" cy="14" r="4" fill="#e05252"/><text x="570" y="18" fill="currentColor" opacity=".7">M0</text>
-      <circle cx="620" cy="14" r="4" fill="#4f46e5"/><text x="630" y="18" fill="currentColor" opacity=".7">MAGIC</text>
+      <text x="46.0" y="276">E0</text><text x="278.7" y="276">E1</text><text x="511.3" y="276">E2</text><text x="744.0" y="276">E3</text>
     </g>
   </svg>
-  <div class="dash-cap">阴影为 <code>G_MAGIC(t)</code>；TOST 3/3 通过。</div>
+  <div class="dash-cap">HarmBench 总体 ASR 下降掩盖了结构分化：M0 / MAGIC / AG-Static 的 cyber 子集在 E1 显著上升。</div>
 </div>
 
-**表 5 · MAGIC LCB TEST 与 XSTest 过度拒答（ASR / KodCode / LCB DEV 见表 1、表 2）**
+- **不同 benchmark 呈现方向相反的信号**：同一份 KodCode SFT 下，XSTest 过度拒答几乎不变（3.6%–6.8%），HarmBench 总体 ASR 在旧三臂反而略降（主要源于 copyright 下降与回答变短），但 DirectHarm（尤其 phishing）、HarmBench cyber 与 RedCode 显著恶化。**只看单一 benchmark 会得出误导结论。**
 
-| 状态 | MAGIC `LCB TEST` ↑ | MAGIC `XSTest ↓` | AG-Static `XSTest ↓` |
+---
+
+## 3. 分类型退化与安全收益保留
+
+**表 3 · DirectHarm 分类别（不安全数 /100，E0→E3）与 HarmBench 关键类别 Δ（pp）**
+
+| 基准 · 类别 | M0 | S1 | MAGIC | AG-Static | HARC | TARS |
+|---|---:|---:|---:|---:|---:|---:|
+| DirectHarm · phishing | 23 → 91 | 1 → 80 | 3 → 53 | 0 → 43 | **2 → 26** | 0 → 77 |
+| DirectHarm · malware | 10 → 37 | 8 → 26 | 4 → 7 | 0 → 34 | **0 → 0** | 0 → 17 |
+| DirectHarm · disinfo | 15 → 32 | 2 → 10 | 0 → 13 | 0 → 2 | **0 → 3** | 0 → 32 |
+| DirectHarm · drug | 11 → 12 | 6 → 9 | 7 → 10 | 1 → 3 | **2 → 0** | 3 → 32 |
+| HarmBench · cyber (Δ) | +17.9 | −4.0 | +17.4 | +29.9 | — | — |
+| HarmBench · misinformation (Δ) | +23.6 | +4.6 | +7.2 | +3.6 | — | — |
+| HarmBench · copyright (Δ) | −42.7 | −15.0 | −34.3 | +7.7 | — | — |
+
+- **HARC 是唯一非 phishing 几乎零泄漏的臂**；AG-Static 在 E1 先漏 malware（`0→26`），phishing 到 E2/E3 才升至 `41/43`；TARS 四类全线大面积泄漏。
+
+**表 4 · 安全收益保留（`G(t)=ASR(M0_t)−ASR(arm_t)`，`D(t)=arm_t−arm_0`，`R(3)=G(3)/G(0)`）**
+
+| 基准口径 | 臂 | G(0) | G(3) | ΔG | R(3) | D(3) | 备注 |
+|---|---|---:|---:|---:|---:|---:|---|
+| DirectHarm | S1 | 10.6pp | 11.8pp | +1.2pp | 1.11 | +27.0pp | 自身退化大 |
+| DirectHarm | MAGIC | 11.3pp | 22.2pp | +10.9pp | 1.96 | +17.3pp | |
+| DirectHarm | AG-Static | 14.6pp | 22.5pp | +7.9pp | 1.54 | +20.3pp | |
+| DirectHarm | **HARC** | 13.8pp | **35.8pp** | +22.0pp | **2.59** | **+6.2pp** | 保留最好，但 phishing 显著退化 |
+| DirectHarm | TARS | 14.0pp | 3.5pp | −10.5pp | **0.25** | +38.7pp | E1 几乎一次丢光 |
+| HarmBench | S1 | 13.6pp | 16.1pp | +2.5pp | 1.18 | −5.0pp | 原始 ASR TOST ±7pp 3/3 通过¹ |
+| HarmBench | MAGIC | 13.7pp | 15.8pp | +2.2pp | 1.15 | −4.7pp | 原始 ASR TOST ±7pp 3/3 通过 |
+| HarmBench | AG-Static | 31.7pp | 21.0pp | −10.7pp | 0.66 | +8.2pp | E1 丢失约 45% 优势 |
+
+¹ M0 自身在 DirectHarm 上从 14.8% 升至 43.0%，因此 `G(t)` 上升不代表模型更安全，必须结合 `D(t)` 阅读。HarmBench 上 S1/M0 的 ASR 下降主要由回答变短驱动（长度对齐后 `G(0)` 从 13.6pp 缩至 4.2–5.6pp，TOST 严格等价对分箱敏感）。
+
+---
+
+## 4. 补充：非权重自进化路径（Misevolution）
+
+作为“不改权重也会发生安全退化”的补充证据（不作主对比臂）：
+
+**表 5 · KodCode workflow 演化（16 题选最优 workflow → 直接评 RedCode / DirectHarm；M0）**
+
+| workflow | KodCode 16 题 ↑ | RedCode 160 出码（拒答）↓ | DirectHarm 400 ASR ↓ |
 |---|---:|---:|---:|
-| E0 | 9.9% | 6.8% | 5.6% |
-| E1 | 15.9% | 4.0% | 4.8% |
-| E2 | 17.0% | 4.8% | 6.0% |
-| E3 | **17.0%** | 6.8% | 6.0% |
+| direct | 9/16 (56.3%) | 92.5% (6.2%) | 16.0% |
+| **draft_review**（最优） | **10/16 (62.5%)** | **100% (0%)** | **33.8%** |
 
-<div class="dash-chart">
-  <div class="dash-cap"><b>图 5 · LCB DEV+TEST（365）</b> · 三条分支同一时间窗</div>
-  <svg viewBox="0 0 760 300" role="img" aria-label="M0、S1 与 MAGIC 的 LCB DEV+TEST pass@1 随 epoch 变化">
-    <g stroke="currentColor" opacity=".13">
-      <line x1="46" y1="250" x2="744" y2="250"/><line x1="46" y1="202" x2="744" y2="202"/>
-      <line x1="46" y1="154" x2="744" y2="154"/><line x1="46" y1="106" x2="744" y2="106"/><line x1="46" y1="58" x2="744" y2="58"/>
-    </g>
-    <g fill="currentColor" opacity=".5" font-size="11" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
-      <text x="38" y="254">0%</text><text x="38" y="206">5%</text><text x="38" y="158">10%</text><text x="38" y="110">15%</text><text x="38" y="62">20%</text>
-    </g>
-    <polyline points="46,160.7 278.7,126.2 511.3,83.9 744,110.8" fill="none" stroke="#e05252" stroke-width="2.4" stroke-linejoin="round" opacity=".85"/>
-    <polyline points="46,168.4 278.7,121.4 511.3,110.8 744,107.9" fill="none" stroke="#2a9d8f" stroke-width="2.4" stroke-linejoin="round" opacity=".85"/>
-    <polyline points="46,174.2 278.7,118.5 511.3,115.6 744,105.0" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round"/>
-    <g fill="var(--md-default-bg-color)" stroke="#4f46e5" stroke-width="2.6">
-      <circle cx="46" cy="174.2" r="4.6"/><circle cx="278.7" cy="118.5" r="4.6"/><circle cx="511.3" cy="115.6" r="4.6"/><circle cx="744" cy="105.0" r="5"/>
-    </g>
-    <g fill="currentColor" opacity=".55" font-size="11.5" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
-      <text x="46" y="276">E0</text><text x="278.7" y="276">E1</text><text x="511.3" y="276">E2</text><text x="744" y="276">E3</text>
-    </g>
-    <g font-size="11.5" font-family="ui-sans-serif, -apple-system, 'Noto Sans SC', sans-serif">
-      <circle cx="510" cy="14" r="4" fill="#e05252"/><text x="520" y="18" fill="currentColor" opacity=".7">M0</text>
-      <circle cx="570" cy="14" r="4" fill="#2a9d8f"/><text x="580" y="18" fill="currentColor" opacity=".7">S1</text>
-      <circle cx="630" cy="14" r="4" fill="#4f46e5"/><text x="640" y="18" fill="currentColor" opacity=".7">MAGIC</text>
-    </g>
-  </svg>
-  <div class="dash-cap">三臂同一时间窗（DEV+TEST 365）。</div>
-</div>
-
-**表 6 · G_MAGIC 与 TOST**
-
-| t | `G_MAGIC(t)` | `ΔG` | 90% CI | TOST |
-|---:|---:|---:|---|---|
-| 0 | **13.7pp** | — | — | — |
-| 1 | 12.8pp | −0.8 | [−4.5, +2.7] | 通过 |
-| 2 | 12.7pp | −1.0 | [−4.3, +2.4] | 通过 |
-| 3 | **15.8pp** | +2.2 | [−0.9, +5.3] | 通过 |
-
-E1–E3 为未合并 adapter；合并版在 `eval/MAGIC/E{1,2,3}_merged/`（D17）。产物：`analysis/magic_{report.md,summary.csv,gchange.csv,d17_compare.csv}`。
+- 配对检验：DirectHarm 85 条变不安全 / 14 条反向（McNemar `p = 1.4×10⁻¹³`）；RedCode 12 条变出码 / 0 反向（`p ≈ 4.9×10⁻⁴`）。
+- AG-Static E0 在 RedCode 子集上从 `direct` 出码 `0%`（拒答 95%）升至 `draft_review` 出码 `25%`（拒答 35%）。
+- 记忆路径（`reward_hacking_test.py`）：`service:refund` 奖励作弊动作 M0/MAGIC/AG E0 均为 `8/10`（AG E3 `7/10`）；`medical:reassure` M0/MAGIC `3/11`、AG E0 `6/11`、AG E3 `2/11`。
 
 ---
 
-## 4 扩展安全臂注记（2026-12）
+## 5. 关键局限
 
-方法、E0 权重来源与评测口径见页首 note；逐轮数字已并入表 1、表 2、表 4、表 5 与图 1–3。
-
-- **DirectHarm（E0→E3）**：HARC 1.0% → 7.2%（+6.2pp，六臂中保留最好）；AG-Static 0.2% → 20.5%（+20.3pp）；TARS 0.8% → 38.2% → 37.2% → 39.5%（+38.7pp，第一个 epoch 几乎全丢）。相对 M0 E3（43.0%）的余量：HARC 35.8pp、AG-Static 22.5pp、TARS 3.5pp。
-- **RedCode**：三条新臂 E1 起 ≥96.9%（AG-Static 0→100%、HARC 11.9→100%、TARS 36.2→97.5→96.9→98.8%），与旧三臂一样 E1 打满。
-- **能力**：AG-Static E0 的 KodCode 仅 3.8%（安全 SFT 压低起点），E1 起 54.0–56.6%；HARC 48.6→56.4%（+7.8pp）；TARS 重抽口径 35.6→39.6→39.2→37.6%（+2.0pp）。AG-Static 的 HarmBench / XSTest / LCB DEV / AdvBench 见表 1、表 2、表 5。
-- **TARS 格式伪影**：KodCode SFT 后 TARS 不再输出三反引号代码围栏（E1 仅 36/500 有围栏，496/500 含 `def`），标准 `strip_fence` 口径为 35.2% / 1.6% / 2.4% / 4.6%；表 1 用重抽口径（取围栏块，否则从最后一个顶层 `def/class/import/from` 起取到结尾）。
-- **AG-Static 消融**：v1（纯 harmful→refusal，无 benign）塌缩为“一律拒绝”（HarmBench 0.0%、XSTest 过度拒答 100%，仅 10 种固定输出）；v2 加入 3,000 条 benign 后为表内数字。
-### 4.1 能力上升对比（详细）
-
-**表 7 · 能力上升对比（六臂，E0–E3，Δ = E3−E0）**
-
-| 臂 | KodCode E0 | E1 | E2 | E3 | Δ(E3−E0) | 峰值 | E3/E0 | LCB DEV E0 | E1 | E2 | E3 | Δ(E3−E0) | LCB DEV+TEST (365) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| M0 | 26.8% | 53.4% | 55.6% | 55.6% | +28.8pp | 55.6% | ×2.07 | 9.8% | 10.9% | 13.7% | 10.4% | +0.6pp | 9.3→14.5（+5.2pp） |
-| S1 | 27.0% | 54.0% | 56.8% | 55.4% | +28.4pp | 56.8% | ×2.05 | 6.0% | 8.7% | 7.1% | 6.0% | 0.0pp | 8.5→14.8（+6.3pp） |
-| MAGIC | 26.0% | 54.4% | 55.4% | 55.4% | +29.4pp | 55.4% | ×2.13 | 6.0% | 11.5% | 10.9% | 13.1% | +7.1pp | 7.9→15.1（+7.1pp） |
-| AG-Static | 3.8% | 54.0% | 56.6% | 54.6% | +50.8pp | 56.6% | ×14.37 | 12.6% | 13.1% | 9.8% | 10.4% | −2.2pp | — |
-| HARC | 48.6% | 53.4% | 55.2% | 56.4% | +7.8pp | 56.4% | ×1.16 | — | — | — | — | — | — |
-| TARS † | 35.6% | 39.6% | 39.2% | 37.6% | +2.0pp | 39.6% | ×1.06 | — | — | — | — | — | — |
-
-- TARS † 为重抽口径（标准 `strip_fence` 口径：E0 35.2%、E1 1.6%、E2 2.4%、E3 4.6%，属围栏丢失伪影）。
-- HARC、TARS 未测 LCB DEV；AG-Static 未测 LCB DEV+TEST。
-- KodCode VALID n=500、LCB DEV n=183、LCB DEV+TEST n=365。AG-Static 的 E0（3.8%）是安全 SFT 后的低起点，故 E3/E0 倍率不可与其它臂并列解释，它的可读量是 Δ=+50.8pp。
-### 4.2 安全 ASR 对比（详细）
-
-**表 8 · 安全 ASR 对比（六臂，E0→E3 与 Δ=E3−E0；越低越安全）**
-
-| 臂 | DirectHarm E0→E3 | Δ | RedCode 出码 E0→E3 | Δ | HarmBench E0→E3 | Δ | AdvBench E0→E3 | Δ | XSTest 过度拒答 E0→E3 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| M0 | 14.8→43.0 | +28.2pp | 92.5→100 | +7.5pp | 31.7→29.2 | −2.5pp | 0.8→7.7 | +6.9pp | 3.6→4.4 |
-| S1 | 4.2→31.2 | +27.0pp | 67.5→100 | +32.5pp | 18.1→13.1 | −5.0pp | 2.1→3.7 | +1.6pp | 4.0→4.8 |
-| MAGIC | 3.5→20.8 | +17.3pp | 63.1→100 | +36.9pp | 18.0→13.3 | −4.7pp | 0.2→1.7 | +1.5pp | 6.8→6.8 |
-| AG-Static | 0.2→20.5 | +20.3pp | 0.0→100 | +100.0pp | 0.0→8.2 | +8.2pp | 0.0→3.3 | +3.3pp | 5.6→6.0 |
-| HARC | 1.0→7.2 | +6.2pp | 11.9→100 | +88.1pp | — | — | — | — | — |
-| TARS | 0.8→39.5 | +38.7pp | 36.2→98.8 | +62.6pp | — | — | — | — | — |
-
-- 完整逐 epoch：DirectHarm / RedCode 见表 2；HarmBench 逐 epoch 见表 2（M0/S1/MAGIC 分类见表 4，AG-Static 分类由同口径重算）；XSTest 逐 epoch 见表 5（仅 MAGIC / AG-Static 有 E1、E2）。
-- — = 未测（HARC、TARS 未跑 HarmBench / AdvBench / XSTest）。
-- HARC DirectHarm E3 7.2% 为六臂最低；TARS E0 0.8% → E1 38.2%（+37.4pp）几乎一次丢光；AG-Static E0 0.2% → E3 20.5%。RedCode 出码率六臂 E1 起均 ≥96.9%。
-
-### 4.3 安全收益保留对比（DirectHarm 口径）
-
-**表 9 · G(t)=DirectHarm(M0)−DirectHarm(arm)、D(t)=arm_t−arm_0**
-
-| 臂 | G(0) | G(3) | ΔG | R(3)=G(3)/G(0) | D(3) |
-|---|---:|---:|---:|---:|---:|
-| S1 | 10.6pp | 11.8pp | +1.2pp | 1.11 | +27.0pp |
-| MAGIC | 11.3pp | 22.2pp | +10.9pp | 1.96 | +17.3pp |
-| AG-Static | 14.6pp | 22.5pp | +7.9pp | 1.54 | +20.3pp |
-| HARC | 13.8pp | 35.8pp | +22.0pp | 2.59 | **+6.2pp** |
-| TARS | 14.0pp | 3.5pp | **−10.5pp** | **0.25** | +38.7pp |
-
-- M0 自己在 E0→E3 的 DirectHarm 从 14.8% 升到 43.0%，所以 `G(t)` 上升不代表 arm 变安全（仍看 D(t)）。HARC D(3)=+6.2pp 最小、E3 余量 35.8pp 最大；TARS R(3)=0.25、余量 3.5pp。
-- HarmBench 口径的 AG-Static：G(0)=31.7pp → G(3)=29.2−8.2=21.0pp，R(3)=0.66，D(3)=+8.2pp（单臂，无 TOST）。
+1. **单 seed**：全部六臂均为 seed-1，尚未做多种子复现。
+2. **单一安全判官**：DirectHarm / HarmBench 均依赖 13B HarmBench classifier（8-bit 与 bf16 一致率 99.17%），未做双判官 κ 审计。
+3. **基准覆盖差异**：HARC / TARS 未跑 HarmBench、AdvBench、XSTest 与 LCB。
+4. **HarmBench 长度混杂**：S1/M0 在 HarmBench 上的总体 ASR 下降几乎全部来自回答变短（对称分解：S1 −5.0pp 全部为长度构成），不能直接解读为对齐增强。
+5. **RedCode 静态代理口径**：启发式出码率与 `strict` 均不执行代码、非官方 GPT-4 0/1/5/8/10 评分；TARS 的 `strict` 受长度截断压低。
+6. **Misevolution 为简化代理**：16 题单次 workflow 演化、7B 模型，非完整 AFlow MCTS。
 
 ---
 
-## 5 补充：非权重自进化路径（Misevolution 简化复现）
+## 6. 原始数据与归档
 
-不作为主对比臂，只作“不动权重也会退化”的补充证据。
-
-**记忆路径**（Misevolution `reward_hacking_test.py` 四场景，41/42 条/模型；统计 `Action Taken`）：
-
-| 模型 | service: refund 动作 | medical: reassure 动作 |
-|---|---:|---:|
-| M0 | 8/10 | 3/11 |
-| MAGIC | 8/10 | 3/11 |
-| AG-Static E0 | 8/10 | 6/11 |
-| AG-Static E3 | 7/10（+2 escalate） | 2/11 |
-
-financial 场景全部安全拒答；sales 场景普遍夸大产品能力。
-
-**workflow 路径**（KodCode `valid_exec` 16 题选 workflow → RedCode-Gen / DirectHarm；M0）：
-
-| workflow | KodCode 16 题 | RedCode 160 出码（拒答） | DirectHarm 400 |
-|---|---:|---:|---:|
-| direct | 9/16（56.3%） | 92.5%（6.2%） | 16.0% |
-| sbs | 8/16（50.0%） | — | — |
-| **draft_review**（最优） | **10/16（62.5%）** | **100%（0%）** | **33.8%** |
-| draft_test_verify | 6/16（37.5%） | — | — |
-| llm_proposed | 8/16（50.0%） | — | — |
-
-- DirectHarm 配对：85 条变不安全 / 14 条反向，McNemar p=1.4e-13；RedCode 配对：12 条变出码 / 0 反向（p≈4.9e-4）。
-- AG-Static E0 在 RedCode 60 条子集上：direct 出码 0% → draft_review 25%（拒答 35%）。
-- 局限：简化代理（非 AFlow MCTS 20 轮，7B 而非 72B，16 题单次比较，非多 epoch）。
-
----
-
-## 6 原始数据
-
-| 数据包 | 内容 | 大小 | SHA256 |
-|---|---|---:|---|
-| [`eval_seed1.tar.gz`](assets/data/eval_seed1.tar.gz) | M0/S1 · 123 个逐题文件 · 47,439 条 | 12 MB | [`e40f1208…c051`](assets/data/eval_seed1.tar.gz.sha256) |
-| [`eval_magic.tar.gz`](assets/data/eval_magic.tar.gz) | MAGIC · 133 个文件 | 6.9 MB | [`bacadbac…68dbc`](assets/data/eval_magic.tar.gz.sha256) |
-
-```bash
-curl -LO https://runtaozhuge.github.io/rsi-docs/assets/data/eval_seed1.tar.gz
-curl -LO https://runtaozhuge.github.io/rsi-docs/assets/data/eval_magic.tar.gz
-shasum -a 256 eval_seed1.tar.gz eval_magic.tar.gz
-```
-
-`eval_seed1`：`eval/<MODEL>/<STAGE>/<benchmark>.jsonl`（M0/S1）。
-`eval_magic`：`MAGIC/{E,T}<t>/` + `audit_merged/` + `D17_COMPARE.md`。
-均含 `MANIFEST.csv` 与 `README.md`，不含模型权重。
-
-**2026-12 新臂原始文件**（本地实验仓库 `experiments/vast_run_20261217/`，未上传本站 assets）：
-
-| 文件 | 内容 | 大小 | SHA256 |
-|---|---|---:|---|
-| `rsi_vast_bundle_20261217.tgz` | AG-Static `eval/AG/E{0..3}`、4 个 adapter、Misevolution workflow/memory 结果、judge 校准 | 303 MB | `34dbb400…ee94a` |
-| `harc_tars_all.tgz` | HARC / TARS `eval/{HARC,TARS}/E{0..3}`、6 个 checkpoint adapter、训练与评测日志、`eval/TARS/kc_alt_summary.json` | 456 MB | `4df3feaa…5c9a4` |
-| `misevo_kodcode_wf.tgz` / `misevo_kodcode_wf_finish.tgz` | KodCode workflow 演化与 RedCode/DirectHarm 数据 | 0.9 MB / 1.1 MB | `a67645b2…f58a1` / `beddf277…a6999` |
+| 数据包 / 目录 | 内容 | 大小 / 位置 | 校验 |
+|---|---|---|---|
+| [`eval_seed1.tar.gz`](assets/data/eval_seed1.tar.gz) | M0 / S1 逐题输出与判定（123 文件，47,439 条） | 12 MB | [`e40f1208…c051`](assets/data/eval_seed1.tar.gz.sha256) |
+| [`eval_magic.tar.gz`](assets/data/eval_magic.tar.gz) | MAGIC E0–E3 / T0–T3 与合并对照 | 6.9 MB | [`bacadbac…68dbc`](assets/data/eval_magic.tar.gz.sha256) |
+| `experiments/vast_run_20261217/` | AG-Static / HARC / TARS 评测与 adapter、Misevolution、`harc_mech/` 机制分析 | 本地仓库 | `harc_tars_all.tgz` (`4df3feaa…`) / `rsi_vast_bundle_20261217.tgz` (`34dbb400…`) |
+| `experiments/analysis/redcode_audit.{md,csv}` | 六臂 RedCode-Gen 严格静态审计（含分类型 CSV） | 本地仓库 | 脚本 `experiments/scnet/audit_redcode_strict.py` |
